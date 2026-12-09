@@ -826,7 +826,8 @@ async function offer(filename, data, sel) {
 async function saveProgress() { const pw = $("#save-pw").value;
   if (pw.length < 8) return status("#st-save", t("pw_short"), true);
   if (pw !== $("#save-pw2").value) { status("#st-save", t("pw_nomatch"), true); $("#save-pw2").focus(); return; }
-  const first = norm(S.me.name).split(" ")[0] || "";
+  const d = new Date(), z = n => String(n).padStart(2, "0"), stamp = `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}${z(d.getMinutes())}`;
+  const first = norm(S.me.name).split(" ")[0].replace(/[\\/:*?"<>|.\u0000-\u001f]/g, "") || stamp; /* no usable first name: the date and time saved tells the files apart */
   const name = ("Earth Dwellers " + t("fname") + (first ? " - " + first : "")).replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) + ".json";
   const text = await lock(S, pw); if (await offer(name, text, "#st-save")) status("#st-save", t("saved")); }
 async function openSaved() { let f = null; try { f = JSON.parse(await pendingFile.text()); } catch (e) {}
