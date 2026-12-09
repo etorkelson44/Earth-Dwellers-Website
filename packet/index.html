@@ -81,7 +81,10 @@ button.say { font: inherit; font-size: .82rem; font-weight: 700; color: var(--ac
 .readbar .btn { padding: 8px 16px; min-height: 42px; }
 button.say { padding: 4px 10px; display: inline-grid; place-items: center; background: var(--surface); box-shadow: 3px 3px 0 var(--accent); border-radius: 4px; } button.say .ico { width: 28px; height: 25px; } button.say:hover { box-shadow: 3px 3px 0 var(--orange); }
 .readbar .icobtn { padding: 5px 12px; display: inline-grid; place-items: center; } .ico { width: 34px; height: 30px; display: block; }
-.readbar .auto { display: inline-flex; align-items: center; gap: 8px; font-size: .92rem; cursor: pointer; }
+.readbar { position: relative; }
+.readbar .auto { display: none; position: absolute; top: calc(100% - 12px); inset-inline-start: 0; z-index: 6; max-width: min(100%, 340px); align-items: flex-start; gap: 8px; font-size: .92rem; cursor: pointer; background: var(--surface); border: 2.5px solid var(--ink); border-radius: 4px; padding: 10px 12px; box-shadow: 4px 4px 0 var(--orange); }
+.readbar:hover .auto, .readbar:focus-within .auto, .readbar.open .auto { display: flex; }
+@media (hover: none) { .readbar:hover .auto { display: none; } .readbar.open .auto, .readbar:focus-within .auto { display: flex; } }
 .readbar .auto input { width: 18px; height: 18px; accent-color: var(--accent); }
 .eyebrow { font-size: .85rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .single .qh > label, .single .qh > .lb { font-family: var(--display); font-size: 1.35rem; line-height: 1.25; }
@@ -149,7 +152,7 @@ button.say { border: 2px solid var(--ink); color: var(--ink); background: var(--
 .cheer { background: var(--accent); color: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--lime); padding-inline-end: 84px; min-height: 76px; justify-content: center; }
 .cheer img { position: absolute; inset-inline-end: 10px; bottom: -14px; width: 58px; height: auto; } .cheer i { background: var(--lime); } .cheer i:nth-of-type(3n) { background: #fff; } .cheer i:nth-of-type(3n+1) { background: var(--lav); }
 main { position: relative; } .gnome { position: absolute; top: -62px; inset-inline-end: 14px; width: 76px; height: auto; filter: drop-shadow(4px 4px 0 var(--lime)); pointer-events: none; }
-.wrap:has(.gnome) main { margin-top: 44px; } .wrap:has(.gnome) .readbar { padding-inline-end: 88px; } .wrap:has(.gnome) main > h1:first-of-type { max-width: calc(100% - 92px); }
+.wrap:has(.gnome) main { margin-top: 44px; } .wrap:has(.gnome) .readbar { padding-inline-end: 88px; min-height: 60px; } .wrap:has(.gnome) main > h1:first-of-type { max-width: calc(100% - 92px); }
 .rvdata, .savepanel { border: 2.5px solid var(--ink); } .savepanel { box-shadow: 6px 6px 0 var(--lime); } .savepanel summary { color: var(--ink); }
 .rvwhy { background: var(--lav); border: 2.5px solid var(--ink); } .pages canvas { border: 2.5px solid var(--ink); box-shadow: 5px 5px 0 var(--lav); }
 .doc .n { color: var(--accent); } .seal { color: var(--ink); background: var(--lime); border-color: var(--ink); } .child { border-left-color: var(--accent); }
@@ -751,7 +754,7 @@ function plan() {
 
 /* ---------- render + events ---------- */
 const $ = q => document.querySelector(q);
-let pendingFile = null, eraseArmed = false, cheer = null;
+let pendingFile = null, eraseArmed = false, cheer = null, barOpen = false; /* barOpen: the automatic-reading option is showing (after a tap on the speaker) */
 function blocks(step) { // one screen per question, or per small group of related questions
   const keep = S.step; S.step = step; const tpl = document.createElement("template"); tpl.innerHTML = view(); S.step = keep;
   const h1 = tpl.content.querySelector("h1"), intro = tpl.content.querySelector("h1 + p.muted");
@@ -786,7 +789,7 @@ function render(keepFocus) {
   else { h = view(); if (S.step === 6) { const rv = (S.rev | 0) < plan().docs.length; h += `<div class="actions"><button class="btn ghost" id="b-back" type="button">${esc(t("back"))}</button>${rv ? "" : `<button class="btn ghost" id="b-again" type="button">${esc(t("r_again"))}</button>`}</div>`; rt = t(rv ? "r_h" : "s6_h"); } }
   document.querySelector(".wrap").classList.toggle("wide", S.step === 6 && (S.rev | 0) < plan().docs.length);
   $("#railtxt").textContent = rt;
-  const bar = S.step || S.i0 >= 3 ? `<div class="readbar"><button type="button" class="btn ghost icobtn" id="b-read" aria-label="${esc(t("read"))}" title="${esc(t("read"))}">${ICON_SPK}</button><button type="button" class="btn ghost" id="b-pause" hidden>${esc(t("pause"))}</button><label class="auto"><input type="checkbox" id="f-auto" data-c="auto"${S.autoRead === "yes" ? " checked" : ""}>${esc(t("auto"))}</label><span class="status" id="st-read" role="status"></span></div>` : "";
+  const bar = S.step || S.i0 >= 3 ? `<div class="readbar${barOpen ? " open" : ""}"><button type="button" class="btn ghost icobtn" id="b-read" aria-label="${esc(t("read"))}" title="${esc(t("read"))}">${ICON_SPK}</button><button type="button" class="btn ghost" id="b-pause" hidden>${esc(t("pause"))}</button><label class="auto"><input type="checkbox" id="f-auto" data-c="auto"${S.autoRead === "yes" ? " checked" : ""}>${esc(t("auto"))}</label><span class="status" id="st-read" role="status"></span></div>` : "";
   const gn = S.step === 0 || (S.step === 6 && (S.rev | 0) >= plan().docs.length) ? `<img class="gnome" src="img/gnome.webp" alt="" width="76" height="151">` : "";
   $("#main").innerHTML = bar + gn + h;
   stopReading();
@@ -801,6 +804,7 @@ document.addEventListener("input", e => { const el = e.target;
   if (el.dataset.k && el.type === "checkbox") { set(el.dataset.k, el.checked); persist(); }
   else if (el.dataset.k && el.type !== "radio") { set(el.dataset.k, el.value); persist(); } });
 document.addEventListener("change", e => { const el = e.target;
+  if (el.id === "f-auto") el.blur(); // so the option folds away again once the pointer leaves or a tap lands elsewhere
   if (el.dataset && el.dataset.showpw) { el.dataset.showpw.split(" ").forEach(id => { const i = document.getElementById(id); if (i) i.type = el.checked ? "text" : "password"; }); return; }
   if (el.id === "langsel") { if (el.value === "other") { $("#otherbox").hidden = false; $("#otherlang").focus(); } else { $("#otherbox").hidden = true; setLang(el.value, (LANGS.find(x => x[0] === el.value) || [])[1] || el.value); } return; }
   if (el.dataset.c === "remember") { S.remember = el.checked; persist(); return; }
@@ -811,6 +815,8 @@ document.addEventListener("change", e => { const el = e.target;
   else if (el.dataset.r) { persist(); render(true); }
   if (el.id === "loadfile" && el.files[0]) { pendingFile = el.files[0]; $("#openbox").hidden = false; status("#st0", t("picked") + pendingFile.name); $("#open-pw").focus(); } });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches(".single input:not([type=radio])")) { e.preventDefault(); go(1); } });
+document.addEventListener("click", e => { const rb = e.target.closest(".readbar"), sp = e.target.closest("#b-read"); // the automatic-reading option opens on a tap of the speaker and closes on a tap elsewhere
+  if (sp) barOpen = true; else if (!rb) { barOpen = false; const ae = document.activeElement; if (ae && ae.closest && ae.closest(".readbar")) ae.blur(); } const cur = document.querySelector(".readbar"); if (cur) cur.classList.toggle("open", barOpen); });
 document.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
   if (b.id === "b-otherlang") { const n = $("#otherlang").value.trim(); if (n) { $("#otherbox").hidden = true; setLang("x-" + n.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30), n); } return; }
   if (b.id === "b-read") { reading ? stopReading() : readPage(); return; }
