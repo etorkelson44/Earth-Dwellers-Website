@@ -1,6 +1,6 @@
 # Earth Dwellers website
 
-Static site for Earth Dwellers Mutual Aid.
+Static site for Earth Dwellers of the Red River Valley.
 
 - `packet/` is the Family Packet Builder: a guided questionnaire that fills family preparedness forms in the browser. Answers stay on the visitor's device.
 - `packet/forms/` holds the unmodified official PDFs the tool fills in.
