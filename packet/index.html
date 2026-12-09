@@ -460,6 +460,8 @@ const T = {
   h_names: ["Nombres que aparecen en el contrato de renta", "Names on the lease"], h_names_h: ["Escriba el nombre de cada persona que firmó el contrato, aunque no sea usted.", "Write the name of every person who signed the lease, even if you are not one of them."],
   h_other: ["Personas en el contrato que no viven en la casa", "People on the lease who do not live in the home"], h_other_h: ["Por ejemplo, alguien que firmó para ayudarle a rentar. Si no hay nadie, déjelo en blanco.", "For example, someone who signed to help you rent. If there is no one, leave it blank."],
   h_ll: ["Nombre del dueño, administrador o compañía", "Name of the landlord, manager, or company"], h_lladdr: ["Dirección o correo del dueño, o dónde se paga la renta", "Landlord's address or email, or where rent is paid"],
+  rels: ["tía; tío; abuela; abuelo; hermana mayor; hermano mayor; prima; primo; madrina; padrino; madrastra; padrastro; amiga de la familia; amigo de la familia; vecina; vecino", "aunt; uncle; grandmother; grandfather; older sister; older brother; cousin; godmother; godfather; stepmother; stepfather; family friend; neighbor"],
+  rides: ["autobús escolar; lo(a) llevo y recojo yo; lo(a) lleva otro familiar; camina; va con un hermano o hermana; lo(a) recoge la guardería; transporte compartido con otra familia", "school bus; I drive them; another relative drives them; walks; goes with a brother or sister; the daycare picks them up; carpool with another family"],
   ka_h: ["Su información", "Your information"],
   ka1: ["Sus respuestas se quedan en este dispositivo. Los nombres, fechas de nacimiento, direcciones, teléfonos, números de identificación y número A, y los datos de bancos, médicos y escuelas nunca se envían a ningún lugar.", "Your answers stay on this device. Names, birth dates, addresses, phone numbers, ID numbers and A-numbers, and bank, doctor, and school details are never sent anywhere."],
   ka2: ["Si escribe en un idioma que no es inglés, unas pocas notas cortas (como alergias, la rutina de un hijo o un parentesco) se envían a Claude, un servicio de inteligencia artificial de la empresa Anthropic, para traducirlas al inglés. Antes de enviarlas, se tapan los nombres y los números.", "If you write in a language other than English, a few short notes (such as allergies, a child's routine, or a relationship) are sent to Claude, an artificial intelligence service from the company Anthropic, to be translated into English. Names and numbers are covered up first."],
@@ -667,7 +669,8 @@ const ICON_SPK = `<svg class="ico" viewBox="0 0 34 30" aria-hidden="true"><path 
 const ICON_STOP = `<svg class="ico" viewBox="0 0 34 30" aria-hidden="true"><path d="M8.3 6.2 L25.9 5.7 L26.4 23.8 L8.1 24.3 Z" fill="var(--orange)" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
 const sayBtn = () => `<button type="button" class="say" data-say="1" aria-label="${esc(t("listen"))}" title="${esc(t("listen"))}">${ICON_SPK}</button>`;
 function txt(path, label, opt) { opt = opt || {}; const hint = opt.hint || guideFor(path);
-  return `<div class="q" id="q-${id(path)}" data-speech="${esc(dot(label) + hint)}"><div class="qh"><label for="${id(path)}">${esc(label)}</label>${sayBtn()}</div>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}<input type="${opt.type || "text"}" id="${id(path)}" data-k="${path}" value="${esc(get(path))}" autocomplete="off"${opt.attrs || ""}></div>`; }
+  return `<div class="q" id="q-${id(path)}" data-speech="${esc(dot(label) + hint)}"><div class="qh"><label for="${id(path)}">${esc(label)}</label>${sayBtn()}</div>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}<input type="${opt.type || "text"}" id="${id(path)}" data-k="${path}" value="${esc(get(path))}" autocomplete="off"${opt.attrs || ""}${opt.list ? ` list="dl-${id(path)}"` : ""}>${opt.list ? `<datalist id="dl-${id(path)}">${opt.list.map(v => `<option value="${esc(v)}"></option>`).join("")}</datalist>` : ""}</div>`; }
+const pick = k => t(k).split(";").map(x => x.trim()).filter(Boolean); // a short list of common answers, in the person's language
 function radio(path, label, options, hint) { hint = hint || guideFor(path);
   const speech = dot(label) + (hint ? hint + " " : "") + t("options") + ": " + options.map(o => o[1]).join("; ") + ".";
   return `<div class="q" id="q-${id(path)}" data-speech="${esc(speech)}" role="group" aria-label="${esc(label)}"><div class="qh"><span class="lb">${esc(label)}</span>${sayBtn()}</div>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}<div class="opts">${options.map(([v, lab]) =>
@@ -737,11 +740,11 @@ function view() {
     ${radio("housing", t("q_housing"), [["rent", t("rent")], ["own", t("own")], ["other", t("other")]])}
     ${radio("hasVehicle", t("q_vehicle"), YN())}${S.hasVehicle === "yes" ? radio("vcount", t("q_vcount"), [["1", "1"], ["2", "2"], ["3", "3"]]) : ""}`;
   if (s === 2) return `<h1>${esc(t("s2_h"))}</h1><p class="muted">${esc(t("s2_p"))}</p>
-    ${grp(t("s2_h"), txt("cg.name", t("name")), txt("cg.rel", t("q_rel")))}
+    ${grp(t("s2_h"), txt("cg.name", t("name")), txt("cg.rel", t("q_rel"), { list: pick("rels") }))}
     ${grp(t("g_cgaddr"), txt("cg.addr", t("addr")), txt("cg.city", t("city")), txt("cg.phone", t("phone"), { type: "tel" }))}
     ${radio("cg.state", t("q_cgstate"), [["ND", "North Dakota"], ["MN", "Minnesota"], ["other", t("otherstate")]])}
     ${txt("altCount", t("q_altcount"), { type: "number", attrs: ' min="0" max="10" inputmode="numeric" data-r="1"', hint: t("q_altcount_h") })}
-    ${S.alts.map((a, i) => grp(`${t("g_alt")} ${i + 1}`, txt(`alts.${i}.name`, t("name")), txt(`alts.${i}.rel`, t("q_rel")), txt(`alts.${i}.addr`, t("addr")), txt(`alts.${i}.city`, t("city")), txt(`alts.${i}.phone`, t("phone"), { type: "tel" }))).join("")}
+    ${S.alts.map((a, i) => grp(`${t("g_alt")} ${i + 1}`, txt(`alts.${i}.name`, t("name")), txt(`alts.${i}.rel`, t("q_rel"), { list: pick("rels") }), txt(`alts.${i}.addr`, t("addr")), txt(`alts.${i}.city`, t("city")), txt(`alts.${i}.phone`, t("phone"), { type: "tel" }))).join("")}
     ${careStates().includes("ND") ? radio("scope", t("q_scope"), [["all", t("sc_all")], ["spec", t("sc_spec")]], t("q_scope_h")) + (S.scope === "spec" ? txt("scopeText", t("sc_text")) : "") : ""}
     ${radio("wantProp", t("q_prop"), YN(), t("q_prop_h"))}
     ${S.wantProp === "yes" ? radio("propSame", t("q_propsame"), YN()) : ""}
@@ -762,7 +765,7 @@ function view() {
     ${S.children.map((c, i) => grp(`${kidName(c, i)}: ${t("g_care")}`, txt(`children.${i}.doctor`, t("k_doctor"), { attrs: ` list="dl-doctor-${i}"` }), txt(`children.${i}.doctorPhone`, t("k_doctorph"), { type: "tel" }), txt(`children.${i}.dentist`, t("k_dentist"), { attrs: ` list="dl-dentist-${i}"` }), txt(`children.${i}.otherCare`, t("k_other")), txt(`children.${i}.insurance`, t("k_ins")), suggCare(i))
       + grp(`${kidName(c, i)}: ${t("g_health")}`, txt(`children.${i}.allergies`, t("k_allergy")), txt(`children.${i}.meds`, t("k_meds")), txt(`children.${i}.conditions`, t("k_cond")))
       + grp(`${kidName(c, i)}: ${t("g_school")}`, txt(`children.${i}.school`, t("k_school"), { attrs: ` list="dl-school-${i}"`, hint: t("k_school_h") }), txt(`children.${i}.schoolPhone`, t("k_schoolph"), { type: "tel" }), txt(`children.${i}.schoolAddr`, t("k_schoola")), txt(`children.${i}.schoolWeb`, t("k_schoolw")), txt(`children.${i}.schoolHours`, t("k_schoolh"), { hint: t("k_schoolh_h") }), txt(`children.${i}.schoolCal`, t("k_schoolcal")), txt(`children.${i}.schoolContact`, t("k_schoolc")), suggSchool(i))
-      + grp(`${kidName(c, i)}: ${t("g_ride")}`, txt(`children.${i}.transport`, t("k_ride"), { hint: t("k_ride_h") }), txt(`children.${i}.bus`, t("k_bus"), { hint: t("k_bus_h") }), txt(`children.${i}.routine`, t("k_routine"), { hint: t("k_routine_h") }))).join("")}`;
+      + grp(`${kidName(c, i)}: ${t("g_ride")}`, txt(`children.${i}.transport`, t("k_ride"), { list: pick("rides") }), txt(`children.${i}.bus`, t("k_bus"), { hint: t("k_bus_h") }), txt(`children.${i}.routine`, t("k_routine"), { hint: t("k_routine_h") }))).join("")}`;
   if (s === 4) { const many = S.children.length > 1 && S.sameOther === "no";
     return `<h1>${esc(t("s4_h"))}</h1>
     ${S.children.length > 1 ? radio("sameOther", t("q_same"), YN()) : ""}
@@ -773,9 +776,9 @@ function view() {
         + (consents().some(g => !g.signs) ? grp(t("g_ops"), radio("op.why", t("q_opx"), WHY), whyExtra()) : "")}
     ${txt("taCount", t("q_tacount"), { type: "number", attrs: ' min="1" max="10" inputmode="numeric" data-r="1"', hint: t("q_tacount_h") })}
     ${radio("travelSame", t(S.taMore.length ? "q_travel_n" : "q_travel"), [["yes", t("t_same")], ["no", t("t_other")]])}
-    ${S.travelSame === "no" ? grp(`${t("g_tan")} 1`, txt("ta.name", t("name")), txt("ta.rel", t("q_rel")), txt("ta.dob", t("dob"), { type: "date", hint: t("ta_id_h") }), txt("ta.addr", t("addr") + ", " + t("city").toLowerCase()), txt("ta.phone", t("phone"), { type: "tel" }))
+    ${S.travelSame === "no" ? grp(`${t("g_tan")} 1`, txt("ta.name", t("name")), txt("ta.rel", t("q_rel"), { list: pick("rels") }), txt("ta.dob", t("dob"), { type: "date", hint: t("ta_id_h") }), txt("ta.addr", t("addr") + ", " + t("city").toLowerCase()), txt("ta.phone", t("phone"), { type: "tel" }))
       : txt("ta.dob", t("ta_dob"), { type: "date", hint: t("ta_id_h") })}
-    ${S.taMore.map((a, i) => grp(`${t("g_tan")} ${i + 2}`, txt(`taMore.${i}.name`, t("name")), txt(`taMore.${i}.rel`, t("q_rel")), txt(`taMore.${i}.dob`, t("dob"), { type: "date", hint: t("ta_id_h") }), txt(`taMore.${i}.addr`, t("addr") + ", " + t("city").toLowerCase()), txt(`taMore.${i}.phone`, t("phone"), { type: "tel" }))).join("")}
+    ${S.taMore.map((a, i) => grp(`${t("g_tan")} ${i + 2}`, txt(`taMore.${i}.name`, t("name")), txt(`taMore.${i}.rel`, t("q_rel"), { list: pick("rels") }), txt(`taMore.${i}.dob`, t("dob"), { type: "date", hint: t("ta_id_h") }), txt(`taMore.${i}.addr`, t("addr") + ", " + t("city").toLowerCase()), txt(`taMore.${i}.phone`, t("phone"), { type: "tel" }))).join("")}
     ${radio("travelType", t("q_ttype"), [["any", t("tt_any")], ["one", t("tt_one")]], t("q_ttype_h"))}
     ${S.travelType === "any" ? grp(t("g_tdates"), txt("tFrom", t("t_from"), { type: "date" }), txt("tTo", t("t_to"), { type: "date" }))
       : grp(t("g_trip"), txt("trip.dest", t("tr_dest")), txt("trip.leave", t("tr_leave"), { type: "date" }), txt("trip.ret", t("tr_ret"), { type: "date" }), txt("trip.how", t("tr_how")), txt("trip.stay", t("tr_stay")))}
