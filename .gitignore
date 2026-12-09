@@ -1,0 +1,6 @@
+fonts/
+packet/fonts/
+*.woff
+*.woff2
+*.otf
+*.ttf

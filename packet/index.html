@@ -150,6 +150,9 @@ main { position: relative; } .gnome { position: absolute; top: -62px; inset-inli
 .doc .n { color: var(--accent); } .seal { color: var(--ink); background: var(--lime); border-color: var(--ink); } .child { border-left-color: var(--accent); }
 .ackbox label { border-color: var(--ink); background: var(--lav); } footer { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; color: var(--ink); }
 
+@font-face { font-family: "TAY Dumpling"; src: url("https://xhdbwbsbwxccudnuqwsg.supabase.co/functions/v1/fonts/TAYDumplingRegular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "TAY Milkbar"; src: url("https://xhdbwbsbwxccudnuqwsg.supabase.co/functions/v1/fonts/TAYMilkbarRegular.woff2") format("woff2"); font-display: swap; }
+:root { --display: "TAY Dumpling", "Londrina Solid", "Arial Black", Impact, sans-serif; }
 /* ---- main-site palette pass ---- */
 body { background-color: var(--bg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .1 0 0 0 0 .29 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"),
   radial-gradient(circle at 4% 3%, var(--lav) 0 90px, transparent 91px), radial-gradient(circle at 97% 12%, var(--accent) 0 60px, transparent 61px), radial-gradient(circle at 92% 88%, var(--lav) 0 120px, transparent 121px); background-attachment: fixed; }
@@ -168,6 +171,7 @@ button.btn.ghost { background: var(--surface); color: var(--ink); box-shadow: 4p
 .gnome { filter: drop-shadow(4px 4px 0 var(--accent)); } main { border-radius: 6px; } .savepanel, .rvdata, .rvwhy, footer, .note, .warn { border-radius: 4px; }
 .savepanel { box-shadow: 6px 6px 0 var(--lav); } .seal { background: var(--lav); } .lang select { box-shadow: 3px 3px 0 var(--accent); border-radius: 4px; }
 input:focus-visible, select:focus-visible, button:focus-visible, textarea:focus-visible { outline-color: var(--red); }
+h1, h2.gt, .brand, button.btn, .langbtn, .cheer strong { font-weight: 400; } h1 { font-family: "TAY Milkbar", var(--display); }
 /* glove and lantern orange, from the nisse art */
 :root { --orange: #ec8b21; --flame: #ea9036; }
 input:focus-visible, select:focus-visible, button:focus-visible, textarea:focus-visible { outline-color: var(--orange); }

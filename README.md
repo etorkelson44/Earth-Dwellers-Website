@@ -6,3 +6,7 @@ Static site for Earth Dwellers Mutual Aid.
 - `packet/forms/` holds the unmodified official PDFs the tool fills in.
 
 The site collects nothing. Translation of the tool's wording runs through a separate server function.
+
+## Fonts
+
+The heading fonts (TAY Dumpling and TAY Milkbar, by Work by Taylor) are licensed, and the licence does not allow the font files to be redistributed. They must never be added to this repository. They are kept in private storage and served only to this website.
