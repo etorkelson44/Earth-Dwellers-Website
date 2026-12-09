@@ -59,7 +59,7 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 main { animation: slide .28s ease-out; } @keyframes slide { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { main { animation: none; } }
 button.btn { transition: transform .08s ease; } button.btn:active { transform: scale(.96); }
-.startopts { display: flex; flex-direction: column; gap: 6px; } .startopts .langbtn { font-size: 1.2rem; padding: 16px; } .startopts p { margin-bottom: 12px; }
+.startopts { display: flex; flex-direction: column; gap: 6px; } .startopts .langbtn { font-size: 1.2rem; padding: 16px; } .startopts p { margin-bottom: 12px; } .sure { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; border-color: var(--red); box-shadow: 4px 4px 0 var(--red); } .sure strong { font-family: var(--display); font-size: 1.3rem; } .sure p { margin: 0; }
 .langgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .langbtn { font: inherit; text-align: start; padding: 12px 14px; min-height: 52px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
 .langbtn.on { border-color: var(--accent); background: var(--soft); font-weight: 700; }
@@ -261,6 +261,9 @@ const T = {
   w_h: ["¿Qué quiere hacer?", "What would you like to do?"],
   w_new: ["Empezar un paquete nuevo", "Start a new packet"],
   w_new_h: ["Si empieza uno nuevo, se borran las respuestas que este dispositivo tiene guardadas.", "If you start a new one, the answers remembered on this device are erased."],
+  w_sure_h: ["¿Está seguro(a)?", "Are you sure?"],
+  w_sure_p: ["Este dispositivo tiene un paquete sin terminar. Si empieza uno nuevo, esas respuestas se borran y no se pueden recuperar. Si quiere conservarlas, elija «No, regresar» y luego «Continuar con las respuestas guardadas en este dispositivo».", "This device has a packet in progress. If you start a new one, those answers are erased and cannot be brought back. To keep them, choose “No, go back” and then “Continue with the answers remembered on this device.”"],
+  w_sure_yes: ["Sí, borrar y empezar uno nuevo", "Yes, erase and start a new one"], w_sure_no: ["No, regresar", "No, go back"],
   w_rem: ["Continuar con las respuestas guardadas en este dispositivo", "Continue with the answers remembered on this device"],
   w_rem_h: ["Este dispositivo recuerda respuestas de la última vez. Seguirá donde se quedó.", "This device remembers answers from last time. You will pick up where you left off."],
   w_file: ["Continuar un paquete guardado en un archivo", "Continue a packet saved in a file"],
@@ -642,6 +645,7 @@ function view() {
     <div class="actions"><span></span><button class="btn" id="b-next" type="button">${esc(t("next"))}</button></div>`;
   if (s === 0 && S.i0 === 1) return `<h1>${esc(t("w_h"))}</h1>
     <div class="startopts"><button type="button" class="langbtn" id="b-new">${esc(t("w_new"))}</button>${REM ? `<p class="muted">${esc(t("w_new_h"))}</p>` : ""}
+    ${REM && newArmed ? `<div class="warn sure" role="alertdialog" aria-labelledby="sure-h"><strong id="sure-h">${esc(t("w_sure_h"))}</strong><p>${esc(t("w_sure_p"))}</p><div class="actions" style="justify-content:flex-start"><button type="button" class="btn" id="b-new-yes">${esc(t("w_sure_yes"))}</button><button type="button" class="btn ghost" id="b-new-no">${esc(t("w_sure_no"))}</button></div></div>` : ""}
     ${REM ? `<button type="button" class="langbtn" id="b-rem">${esc(t("w_rem"))}</button><p class="muted">${esc(t("w_rem_h"))}</p>` : ""}
     <button type="button" class="langbtn" id="b-pick">${esc(t("w_file"))}</button><p class="muted">${esc(t("w_file_h"))}</p></div>
     <div id="openbox" hidden class="savebox"><div class="q"><label for="open-pw">${esc(t("open_pw"))}</label><input type="password" id="open-pw" autocomplete="off"></div><label class="showpw"><input type="checkbox" data-showpw="open-pw"><span>${esc(t("showpw"))}</span></label><div class="actions" style="justify-content:flex-start"><button class="btn" id="b-open" type="button">${esc(t("openbtn"))}</button><button class="btn ghost" id="b-retry" type="button" hidden>${esc(t("retry"))}</button></div></div>
@@ -754,7 +758,7 @@ function plan() {
 
 /* ---------- render + events ---------- */
 const $ = q => document.querySelector(q);
-let pendingFile = null, eraseArmed = false, cheer = null, barOpen = false; /* barOpen: the automatic-reading option is showing (after a tap on the speaker) */
+let pendingFile = null, eraseArmed = false, cheer = null, newArmed = false, barOpen = false; /* newArmed: the "are you sure" box is showing on the start page. barOpen: the automatic-reading option is showing (after a tap on the speaker) */
 function blocks(step) { // one screen per question, or per small group of related questions
   const keep = S.step; S.step = step; const tpl = document.createElement("template"); tpl.innerHTML = view(); S.step = keep;
   const h1 = tpl.content.querySelector("h1"), intro = tpl.content.querySelector("h1 + p.muted");
@@ -831,8 +835,10 @@ document.addEventListener("click", e => { const b = e.target.closest("button"); 
   if (b.dataset.try != null) { readLines([{ text: t("v_sample") }], b.dataset.try); return; }
   if (b.id === "b-next") { if (S.step === 0 && S.i0 === 3 && !S.ack) { status("#st0", t("k_need"), true); const a = $("#f-ack"); if (a) a.focus(); return; } go(1); }
   else if (b.id === "b-back") go(-1);
-  else if (b.id === "b-new") { REM = null; const keep = { autoRead: S.autoRead, voice: S.voice, rate: S.rate }; S = Object.assign(fresh(), keep); S.i0 = 2; persist(); render(); }
-  else if (b.id === "b-rem") { if (REM) { S = REM; REM = null; if (S.step === 0) S.i0 = 2; render(); } }
+  else if (b.id === "b-new" && REM && !newArmed) { newArmed = true; render(); const y = $("#b-new-no"); if (y) y.focus(); }
+  else if (b.id === "b-new-no") { newArmed = false; render(); const n = $("#b-new"); if (n) n.focus(); }
+  else if (b.id === "b-new" || b.id === "b-new-yes") { if (b.id === "b-new" && REM) return; newArmed = false; REM = null; const keep = { autoRead: S.autoRead, voice: S.voice, rate: S.rate }; S = Object.assign(fresh(), keep); S.i0 = 2; persist(); render(); }
+  else if (b.id === "b-rem") { newArmed = false; if (REM) { S = REM; REM = null; if (S.step === 0) S.i0 = 2; render(); } }
   else if (b.id === "b-pick") $("#loadfile").click();
   else if (b.id === "b-open") openSaved();
   else if (b.id === "b-retry") { const i = $("#open-pw"); i.value = ""; b.hidden = true; status("#st0", ""); i.focus(); }
