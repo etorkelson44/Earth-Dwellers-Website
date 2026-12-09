@@ -78,6 +78,7 @@ button.say { font: inherit; font-size: .82rem; font-weight: 700; color: var(--ac
 .vrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .vrow label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; } .vrow input { width: 18px; height: 18px; accent-color: var(--accent); }
 .readbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .readbar .btn { padding: 8px 16px; min-height: 42px; }
+button.say { padding: 4px 10px; display: inline-grid; place-items: center; background: var(--surface); box-shadow: 3px 3px 0 var(--accent); border-radius: 4px; } button.say .ico { width: 28px; height: 25px; } button.say:hover { box-shadow: 3px 3px 0 var(--orange); }
 .readbar .icobtn { padding: 5px 12px; display: inline-grid; place-items: center; } .ico { width: 34px; height: 30px; display: block; }
 .readbar .auto { display: inline-flex; align-items: center; gap: 8px; font-size: .92rem; cursor: pointer; }
 .readbar .auto input { width: 18px; height: 18px; accent-color: var(--accent); }
@@ -554,7 +555,7 @@ const dot = x => /[?.!:]$/.test(x) ? x + " " : x + ". ";
 /* speaker and stop marks, drawn chunky and a little uneven to sit with the hand-cut lettering */
 const ICON_SPK = `<svg class="ico" viewBox="0 0 34 30" aria-hidden="true"><path d="M3.2 11.3 L9.6 10.8 L17.3 4.1 L17.9 26.2 L9.9 19.6 L3.4 19.9 Z" fill="var(--lav)" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M22.2 10.4 C24.6 12.6 24.7 17.3 22.3 19.9" fill="none" stroke="var(--orange)" stroke-width="2.8" stroke-linecap="round"/><path d="M26.4 6.3 C31.4 10.9 31.3 19.6 26.6 24.1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 const ICON_STOP = `<svg class="ico" viewBox="0 0 34 30" aria-hidden="true"><path d="M8.3 6.2 L25.9 5.7 L26.4 23.8 L8.1 24.3 Z" fill="var(--orange)" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
-const sayBtn = () => `<button type="button" class="say" data-say="1">${esc(t("listen"))}</button>`;
+const sayBtn = () => `<button type="button" class="say" data-say="1" aria-label="${esc(t("listen"))}" title="${esc(t("listen"))}">${ICON_SPK}</button>`;
 function txt(path, label, opt) { opt = opt || {}; const hint = opt.hint || guideFor(path);
   return `<div class="q" id="q-${id(path)}" data-speech="${esc(dot(label) + hint)}"><div class="qh"><label for="${id(path)}">${esc(label)}</label>${sayBtn()}</div>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}<input type="${opt.type || "text"}" id="${id(path)}" data-k="${path}" value="${esc(get(path))}" autocomplete="off"${opt.attrs || ""}></div>`; }
 function radio(path, label, options, hint) { hint = hint || guideFor(path);
