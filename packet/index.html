@@ -976,7 +976,7 @@ let ttsLangs = null;
 async function ttsLang(ns) { const want = REGION[L]; if (!want) return L;
   if (!ttsLangs) { try { ttsLangs = (await ns.languages()).map(String); } catch (x) { ttsLangs = []; } }
   const low = ttsLangs.map(x => x.toLowerCase().replace("_", "-")); for (const w of want) { const i = low.indexOf(w.toLowerCase()); if (i >= 0) return ttsLangs[i]; }
-  return L; }
+  return low.includes(L) ? want[0] : L; } // the service lists bare codes; a region may follow one
 function browserVoice(lang) { let vs = []; try { vs = speechSynthesis.getVoices() || []; } catch (x) {} if (!vs.length) return null;
   const norm2 = v => String(v.lang || "").replace("_", "-").toLowerCase(), base = lang.slice(0, 2).toLowerCase();
   const order = (REGION[base] || [lang]).map(x => x.toLowerCase());
@@ -986,7 +986,7 @@ try { window.speechSynthesis && speechSynthesis.getVoices(); } catch (x) {} // s
 async function readLines(lines, voice) { if (voice == null) voice = S.voice; stopReading(); const run = ++readRun; setReading(true); status("#st-read", "");
   const ns = await getTts(); if (run !== readRun) return;
   try {
-    if (ns) { const lg = (L.startsWith("x-") || L === "kar" || L === "hmn") ? null : await ttsLang(ns); await ns.speak(lines.map(l => ({ text: l.text.slice(0, 1900), ...(lg ? { language: lg } : {}), ...(voice ? { voice } : {}), ...(+S.rate && S.rate !== "1" ? { rate: +S.rate } : {}), ...(l.id ? { id: l.id } : {}) }))); }
+    if (ns) { const lg = (L.startsWith("x-") || L === "kar" || L === "hmn") ? null : await ttsLang(ns); await ns.speak(lines.map(l => ({ text: l.text.slice(0, 1900), ...(lg ? { language: lg } : {}), ...(voice ? { voice } : L === "en" ? { voice: "buttery" } : {}), ...(+S.rate && S.rate !== "1" ? { rate: +S.rate } : {}), ...(l.id ? { id: l.id } : {}) }))); }
     else if (window.speechSynthesis && window.SpeechSynthesisUtterance) await new Promise(res => { let n = lines.length;
       lines.forEach(l => { const u = new SpeechSynthesisUtterance(l.text); u.lang = L === "es" ? "es-US" : L === "en" ? "en-US" : L; const bv = browserVoice(u.lang); if (bv) u.voice = bv; if (+S.rate) u.rate = +S.rate; u.onstart = () => run === readRun && hilite(l.id); u.onend = u.onerror = () => { if (--n <= 0) res(); }; speechSynthesis.speak(u); }); });
     else status("#st-read", t("read_un"), true);
