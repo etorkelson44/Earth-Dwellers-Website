@@ -968,12 +968,25 @@ async function showVoices() { const box = $("#voicelist"); const ns = await getT
   if (S.voice) { S.voice = ""; persist(); } // one voice for everyone: the usual one. Speed is the only choice.
   box.innerHTML = `<div class="q"><span class="lb">${esc(t("v_speed"))}</span><div class="opts">${[["0.85", t("v_slow")], ["1", t("v_norm")], ["1.2", t("v_fast")]].map(([v, lab]) => `<label><input type="radio" name="f-rate" id="f-rate-${v.replace(".", "")}" data-k="rate" value="${v}"${S.rate === v ? " checked" : ""}>${esc(lab)}</label>`).join("")}</div></div>`; }
 function readPage() { readLines(pageLines()); }
+// English is read in an American voice and Spanish in a Latin American one, wherever the device or service offers it.
+const REGION = { en: ["en-US"], es: ["es-US", "es-MX", "es-419"] };
+let ttsLangs = null;
+async function ttsLang(ns) { const want = REGION[L]; if (!want) return L;
+  if (!ttsLangs) { try { ttsLangs = (await ns.languages()).map(String); } catch (x) { ttsLangs = []; } }
+  const low = ttsLangs.map(x => x.toLowerCase().replace("_", "-")); for (const w of want) { const i = low.indexOf(w.toLowerCase()); if (i >= 0) return ttsLangs[i]; }
+  return L; }
+function browserVoice(lang) { let vs = []; try { vs = speechSynthesis.getVoices() || []; } catch (x) {} if (!vs.length) return null;
+  const norm2 = v => String(v.lang || "").replace("_", "-").toLowerCase(), base = lang.slice(0, 2).toLowerCase();
+  const order = (REGION[base] || [lang]).map(x => x.toLowerCase());
+  for (const w of order) { const m = vs.filter(v => norm2(v) === w); if (m.length) return m.find(v => /samantha|google us english|aria|jenny|ava|allison|paulina|google español de estados unidos/i.test(v.name)) || m.find(v => v.localService) || m[0]; }
+  return null; }
+try { window.speechSynthesis && speechSynthesis.getVoices(); } catch (x) {} // some browsers load the voice list only after it is first asked for
 async function readLines(lines, voice) { if (voice == null) voice = S.voice; stopReading(); const run = ++readRun; setReading(true); status("#st-read", "");
   const ns = await getTts(); if (run !== readRun) return;
   try {
-    if (ns) await ns.speak(lines.map(l => ({ text: l.text.slice(0, 1900), ...(L.startsWith("x-") || L === "kar" || L === "hmn" ? {} : { language: L }), ...(voice ? { voice } : {}), ...(+S.rate && S.rate !== "1" ? { rate: +S.rate } : {}), ...(l.id ? { id: l.id } : {}) })));
+    if (ns) { const lg = (L.startsWith("x-") || L === "kar" || L === "hmn") ? null : await ttsLang(ns); await ns.speak(lines.map(l => ({ text: l.text.slice(0, 1900), ...(lg ? { language: lg } : {}), ...(voice ? { voice } : {}), ...(+S.rate && S.rate !== "1" ? { rate: +S.rate } : {}), ...(l.id ? { id: l.id } : {}) }))); }
     else if (window.speechSynthesis && window.SpeechSynthesisUtterance) await new Promise(res => { let n = lines.length;
-      lines.forEach(l => { const u = new SpeechSynthesisUtterance(l.text); u.lang = L === "es" ? "es-US" : L === "en" ? "en-US" : L; u.onstart = () => run === readRun && hilite(l.id); u.onend = u.onerror = () => { if (--n <= 0) res(); }; speechSynthesis.speak(u); }); });
+      lines.forEach(l => { const u = new SpeechSynthesisUtterance(l.text); u.lang = L === "es" ? "es-US" : L === "en" ? "en-US" : L; const bv = browserVoice(u.lang); if (bv) u.voice = bv; if (+S.rate) u.rate = +S.rate; u.onstart = () => run === readRun && hilite(l.id); u.onend = u.onerror = () => { if (--n <= 0) res(); }; speechSynthesis.speak(u); }); });
     else status("#st-read", t("read_un"), true);
   } catch (e) { if (e && (e.code === "unavailable" || e.code === "not_granted")) status("#st-read", t("read_un"), true); }
   if (run === readRun) setReading(false); }
