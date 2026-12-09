@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Family Packet Builder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap">
+<style>
+/* Layout: one calm column, phone first. A step rail on top, one question group per screen, a fixed-feel action row at the end of each step. */
+:root { /* Earth Dwellers look: white paper, heavy black outlines, neon purple and lime in hard offset shadows and abstract shapes. One deliberate light theme. */
+  color-scheme: light;
+  --bg: #ffffff; --surface: #ffffff; --ink: #141010; --muted: #564e5e; --line: #141010;
+  --accent: #7a2cf5; --accent-ink: #141010; --lime: #c6ff2e; --lav: #e6d7ff; --soft: #f0e7ff; --gold: #c6ff2e; --warn-bg: #fff3a6; --warn-ink: #141010; --ok: #7a2cf5; --danger: #c81e3a;
+  --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif; --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.45; padding-block: 16px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.wrap.wide { max-width: 980px; }
+.rv { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 760px) { .rv { grid-template-columns: minmax(0, 1fr); } }
+.rv h2 { border: 0; padding: 0; margin: 0 0 6px; font-size: 1rem; }
+.rvdata { border: 1.5px solid var(--line); border-radius: 12px; padding: 16px; }
+.rvleft { display: flex; flex-direction: column; gap: 10px; min-width: 0; } .rvwhy { position: sticky; top: 12px; }
+.pages { display: flex; flex-direction: column; gap: 12px; } .pages canvas { width: 100%; height: auto; border: 1.5px solid var(--line); border-radius: 6px; background: #fff; cursor: zoom-in; display: block; }
+.pages.zoom { overflow-x: auto; } .pages.zoom canvas { width: 200%; max-width: none; cursor: zoom-out; }
+.rvdata dl { margin: 0; display: flex; flex-direction: column; } .rvdata dt { font-size: .82rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-top: 12px; }
+.rvdata dd { margin: 2px 0 0; font-size: 1.12rem; font-weight: 700; overflow-wrap: anywhere; } .rvdata dd.blank { font-weight: 400; color: var(--muted); }
+.rvwhy { background: var(--soft); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px; } .rvwhy p { margin-bottom: 10px; }
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 1.15rem; }
+.pilot { font-size: .8rem; color: var(--muted); }
+.lang select { width: auto; min-height: 42px; padding: 6px 12px; border-radius: 999px; max-width: 60vw; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.otherbox { display: flex; gap: 8px; } .otherbox input { flex: 1; min-width: 0; }
+.lang button { font: inherit; font-size: .9rem; padding: 6px 14px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.progwrap { display: flex; flex-direction: column; gap: 8px; }
+.prog { display: flex; align-items: center; gap: 10px; } .prog .bar { flex: 1; height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.prog .bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width .7s cubic-bezier(.34, 1.56, .64, 1); }
+#pct { font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rail { display: flex; gap: 6px; justify-content: space-between; }
+.rail .dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: .85rem; font-weight: 700; background: var(--surface); border: 2px solid var(--line); color: var(--muted); flex: none; }
+.rail .dot.done { background: var(--ok); border-color: var(--ok); color: var(--surface); animation: pop .5s cubic-bezier(.34, 1.56, .64, 1); }
+.rail .dot.now { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 4px var(--soft); }
+@keyframes pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+.cheer { position: relative; overflow: hidden; background: var(--ok); color: var(--surface); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; }
+.cheer.go { animation: rise .45s cubic-bezier(.34, 1.56, .64, 1); } .cheer strong { font-family: var(--display); font-size: 1.1rem; }
+.cheer i { position: absolute; top: 50%; left: 50%; width: 8px; height: 12px; border-radius: 2px; background: var(--gold); opacity: 0; }
+.cheer.go i { animation: burst 1.1s ease-out var(--d) forwards; } .cheer i:nth-of-type(3n) { background: var(--surface); } .cheer i:nth-of-type(3n+1) { background: var(--soft); }
+@keyframes rise { 0% { transform: translateY(10px) scale(.96); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes burst { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(calc(var(--x) * 46vw), calc(-60px + 90px * var(--x) * var(--x))) rotate(540deg); } }
+@media (prefers-reduced-motion: reduce) { .cheer.go, .cheer.go i, .rail .dot.done { animation: none; } .prog .bar i { transition: none; } }
+main { animation: slide .28s ease-out; } @keyframes slide { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { main { animation: none; } }
+button.btn { transition: transform .08s ease; } button.btn:active { transform: scale(.96); }
+.langgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.langbtn { font: inherit; text-align: start; padding: 12px 14px; min-height: 52px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.langbtn.on { border-color: var(--accent); background: var(--soft); font-weight: 700; }
+.railtxt { font-size: .85rem; color: var(--muted); }
+main { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 18px; display: flex; flex-direction: column; gap: 18px; }
+h1 { font-family: var(--display); font-size: 1.55rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 1.1rem; margin: 6px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+p { margin: 0; max-width: 62ch; }
+.muted { color: var(--muted); font-size: .93rem; }
+.q { display: flex; flex-direction: column; gap: 6px; }
+.q > label, .q > .lb, .qh > label, .qh > .lb { font-weight: 700; }
+.q .hint { font-size: .9rem; color: var(--muted); }
+.q { scroll-margin: 90px; border-radius: 8px; }
+.q.now { outline: 3px solid var(--accent); outline-offset: 6px; }
+.qh { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+button.say { font: inherit; font-size: .82rem; font-weight: 700; color: var(--accent); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; flex: none; }
+.vrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .vrow label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; } .vrow input { width: 18px; height: 18px; accent-color: var(--accent); }
+.readbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.readbar .btn { padding: 8px 16px; min-height: 42px; }
+.readbar .auto { display: inline-flex; align-items: center; gap: 8px; font-size: .92rem; cursor: pointer; }
+.readbar .auto input { width: 18px; height: 18px; accent-color: var(--accent); }
+.eyebrow { font-size: .85rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.single .qh > label, .single .qh > .lb { font-family: var(--display); font-size: 1.35rem; line-height: 1.25; }
+.single .q { gap: 10px; } .single .grp { display: flex; flex-direction: column; gap: 18px; } .single .grp .qh > label, .single .grp .qh > .lb { font-family: var(--body); font-size: 1.05rem; }
+h2.gt { font-size: 1.35rem; border: 0; padding: 0; margin: 0; } .single .say { display: none; } .single .hint { font-size: 1rem; }
+input[type=text], input[type=date], input[type=number], input[type=password], input[type=tel], input[type=email], select, textarea {
+  font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 9px; padding: 11px 12px; width: 100%; min-height: 48px; }
+input:focus-visible, select:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts.col { flex-direction: column; }
+.opts label { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--line); border-radius: 9px; padding: 10px 14px; min-height: 48px; cursor: pointer; background: var(--bg); font-weight: 400; }
+.opts label:has(input:checked) { border-color: var(--accent); background: var(--soft); font-weight: 700; }
+.opts input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+.child { border-left: 4px solid var(--accent); padding-left: 12px; display: flex; flex-direction: column; gap: 10px; }
+.child h3 { margin: 0; font-size: 1rem; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; padding-top: 6px; }
+button.btn { font: inherit; font-weight: 700; border-radius: 10px; padding: 12px 18px; min-height: 48px; cursor: pointer; border: 1.5px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+button.btn.ghost { background: transparent; color: var(--accent); }
+button.btn.danger { border-color: var(--danger); color: var(--danger); background: transparent; }
+button.btn:disabled { opacity: .55; cursor: wait; }
+.note { background: var(--soft); border-radius: 10px; padding: 12px 14px; font-size: .95rem; }
+.warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 12px 14px; font-size: .95rem; }
+ul.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.doc { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.doc:first-of-type { border-top: 0; }
+.doc .n { font-family: var(--display); font-weight: 700; font-size: 1.3rem; color: var(--accent); min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.doc .t { font-weight: 700; }
+.doc .d { grid-column: 2; font-size: .93rem; color: var(--muted); }
+.seal { display: inline-block; border: 1.5px solid currentColor; border-radius: 999px; padding: 1px 9px; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ok); margin-left: 6px; white-space: nowrap; }
+.status { min-height: 1.4em; font-size: .95rem; }
+.status.err { color: var(--danger); }
+.savebox { display: flex; flex-direction: column; gap: 10px; }
+.savepanel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; } .savepanel summary { font-weight: 700; cursor: pointer; color: var(--accent); } .savepanel[open] summary { margin-bottom: 12px; }
+.ack { display: flex; flex-direction: column; gap: 6px; } .ack h2 { font-size: 1.05rem; } .ackbox label { align-items: flex-start; border-color: var(--accent); } .ackbox input { margin-top: 3px; flex: none; }
+button.btn[aria-disabled="true"] { opacity: .5; }
+footer { font-size: .85rem; color: var(--muted); max-width: 680px; margin: 0 auto; }
+
+/* ---- Earth Dwellers theme ---- */
+body { background-color: var(--bg); background-image:
+  radial-gradient(circle at 4% 3%, var(--lime) 0 90px, transparent 91px), radial-gradient(circle at 97% 12%, var(--accent) 0 60px, transparent 61px),
+  radial-gradient(circle at 92% 88%, var(--lime) 0 120px, transparent 121px), radial-gradient(circle at 6% 96%, var(--lav) 0 150px, transparent 151px),
+  repeating-linear-gradient(135deg, transparent 0 22px, rgba(122, 44, 245, .07) 22px 24px); background-attachment: fixed; }
+.brandbox { display: flex; align-items: center; gap: 12px; } .wm { width: 124px; height: auto; display: block; }
+.brand { font-family: var(--display); font-weight: 800; font-size: 1.05rem; } .pilot { color: var(--ink); background: var(--lime); display: inline-block; padding: 1px 8px; border: 2px solid var(--ink); border-radius: 999px; font-weight: 700; font-size: .72rem; margin-top: 3px; }
+h1 { font-weight: 800; letter-spacing: -.01em; } h1, h2.gt { background: linear-gradient(transparent 62%, var(--lime) 62% 92%, transparent 92%); display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+main { border: 3px solid var(--ink); border-radius: 18px; box-shadow: 9px 9px 0 var(--accent); }
+main > h1, main > h2.gt { align-self: flex-start; }
+h2 { border-top: 2px solid var(--ink); }
+input[type=text], input[type=date], input[type=number], input[type=password], input[type=tel], input[type=email], select, textarea { border: 2.5px solid var(--ink); background: #fff; border-radius: 10px; }
+input:focus-visible, select:focus-visible, button:focus-visible, textarea:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
+button.btn { border: 2.5px solid var(--ink); background: var(--lime); color: var(--ink); box-shadow: 4px 4px 0 var(--ink); border-radius: 12px; }
+button.btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); } button.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+button.btn.ghost { background: #fff; color: var(--ink); box-shadow: 4px 4px 0 var(--accent); } button.btn.danger { background: #fff; color: var(--danger); border-color: var(--danger); box-shadow: 4px 4px 0 var(--danger); }
+.opts label { border: 2.5px solid var(--ink); background: #fff; border-radius: 12px; } .opts label:has(input:checked) { background: var(--lime); border-color: var(--ink); box-shadow: 3px 3px 0 var(--accent); }
+.opts input, .readbar .auto input, .vrow input { accent-color: var(--accent); }
+.langbtn { border: 2.5px solid var(--ink); background: #fff; border-radius: 12px; font-weight: 700; box-shadow: 3px 3px 0 var(--lav); } .langbtn:hover { box-shadow: 3px 3px 0 var(--accent); } .langbtn.on { background: var(--lime); border-color: var(--ink); box-shadow: 3px 3px 0 var(--accent); }
+.lang select { border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--lime); font-weight: 700; }
+button.say { border: 2px solid var(--ink); color: var(--ink); background: var(--lav); }
+.eyebrow { color: var(--accent); } .note { background: var(--soft); border: 2px solid var(--ink); } .warn { border: 2px solid var(--ink); }
+.prog .bar { height: 16px; border: 2.5px solid var(--ink); background: #fff; } .prog .bar i { background: repeating-linear-gradient(135deg, var(--accent) 0 12px, #9b5cff 12px 24px); border-radius: 0; }
+.rail .dot { border: 2.5px solid var(--ink); color: var(--ink); background: #fff; width: 32px; height: 32px; } .rail .dot.done { background: var(--accent); border-color: var(--ink); color: #fff; } .rail .dot.now { background: var(--lime); border-color: var(--ink); color: var(--ink); box-shadow: 3px 3px 0 var(--accent); }
+.cheer { background: var(--accent); color: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--lime); padding-inline-end: 84px; min-height: 76px; justify-content: center; }
+.cheer img { position: absolute; inset-inline-end: 10px; bottom: -14px; width: 58px; height: auto; } .cheer i { background: var(--lime); } .cheer i:nth-of-type(3n) { background: #fff; } .cheer i:nth-of-type(3n+1) { background: var(--lav); }
+main { position: relative; } .gnome { position: absolute; top: -62px; inset-inline-end: 14px; width: 76px; height: auto; filter: drop-shadow(4px 4px 0 var(--lime)); pointer-events: none; }
+.wrap:has(.gnome) main { margin-top: 44px; }
+.rvdata, .savepanel { border: 2.5px solid var(--ink); } .savepanel { box-shadow: 6px 6px 0 var(--lime); } .savepanel summary { color: var(--ink); }
+.rvwhy { background: var(--lav); border: 2.5px solid var(--ink); } .pages canvas { border: 2.5px solid var(--ink); box-shadow: 5px 5px 0 var(--lav); }
+.doc .n { color: var(--accent); } .seal { color: var(--ink); background: var(--lime); border-color: var(--ink); } .child { border-left-color: var(--accent); }
+.ackbox label { border-color: var(--ink); background: var(--lav); } footer { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; color: var(--ink); }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <div class="brandbox"><img class="wm" src="img/wordmark.webp" alt="Earth Dwellers Mutual Aid" width="124" height="72"><div><div class="brand" id="brand"></div><div class="pilot" id="pilot"></div></div></div>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <label for="langsel" class="vh">Idioma / Language</label><select id="langsel"></select>
+    </div>
+  </header>
+  <div id="otherbox" hidden class="otherbox"><input type="text" id="otherlang" placeholder="Language / Idioma" autocomplete="off"><button type="button" class="btn ghost" id="b-otherlang">OK</button></div>
+  <div class="status" id="langst" role="status"></div>
+  <div class="progwrap"><div class="prog"><div class="bar"><i id="barfill"></i></div><span id="pct"></span></div><div class="rail" id="rail"></div><div class="railtxt" id="railtxt"></div></div>
+  <div id="cheer" class="cheer" hidden role="status"></div>
+  <main id="main"></main>
+  <details id="savepanel" class="savepanel" hidden><summary id="sv-sum"></summary><div class="savebox"><p class="muted" id="sv-p"></p><div class="q"><label for="save-pw" id="sv-l"></label><input type="password" id="save-pw" autocomplete="new-password"></div>
+    <div class="actions"><button class="btn ghost" id="b-save" type="button"></button><button class="btn danger" id="b-erase" type="button"></button></div><div class="status" id="st-save" role="status"></div></div></details>
+  <footer id="foot"></footer>
+</div>
+<input type="file" id="loadfile" accept=".json,application/json" hidden>
+
+<script>
+/* Website shim: gives the tool the same three abilities it has as a Claude page, without any Claude account.
+   - saving files: an ordinary browser download
+   - translation: a small server function (SITE.translateUrl) that holds the translation key
+   - voice: the device's own voices (the tool falls back to them by itself) */
+window.SITE = { translateUrl: 'https://xhdbwbsbwxccudnuqwsg.supabase.co/functions/v1/translate', translateAnswers: true };
+window.claude = { use: async function (name) {
+  if (name === "downloads") return { save: async function (o) { var blob = o.data instanceof Blob ? o.data : new Blob([o.data]); var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = o.filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); return { status: "saved" }; } };
+  if (name === "sample") { if (!SITE.translateUrl) return null; var f = async function () { throw { code: "unavailable" }; };
+    f.json = async function (prompt) { var cut = prompt.lastIndexOf("\n\n"), payload = JSON.parse(prompt.slice(cut + 2)), body;
+      if (Array.isArray(payload)) body = { kind: "answers", strings: payload };
+      else { var m = /from English into (.+?)\. Use plain/.exec(prompt); body = { kind: "interface", language: m ? m[1] : "", strings: payload }; }
+      var r = await fetch(SITE.translateUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      if (!r.ok) throw { code: r.status === 429 ? "rate_limited" : "unavailable" }; return r.json(); };
+    return f; }
+  return null; } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+"use strict";
+/* ---------- text ---------- */
+const T = {
+  brand: ["Paquete de preparación familiar", "Family Packet Builder"],
+  pilot: ["Versión piloto · Dakota del Norte y Minnesota", "Pilot version · North Dakota and Minnesota"],
+  foot: ["Esto es información legal, no asesoría legal, y no fue preparado por un abogado. Sus datos personales se quedan en este dispositivo. Solo se envían, para traducirlas al inglés, las respuestas que explica la página de acuerdo.", "This is legal information, not legal advice, and it was not prepared by a lawyer. Your personal details stay on this device. The only answers sent out, to be translated into English, are the ones the agreement page explains."],
+  step: ["Paso", "Step"], of: ["de", "of"],
+  next: ["Continuar", "Continue"], back: ["Atrás", "Back"],
+  yes: ["Sí", "Yes"], no: ["No", "No"], notsure: ["No sé", "Not sure"],
+  s0_h: ["Prepare los papeles de su familia", "Get your family's papers ready"],
+  s0_p: ["Responda unas preguntas y esta herramienta arma su paquete: los formularios oficiales ya llenos con su información, listos para imprimir y firmar ante un notario.", "Answer a few questions and this tool builds your packet: the official forms already filled in with your information, ready to print and sign before a notary."],
+  s0_li1: ["Toma de 15 a 20 minutos. Puede guardar y terminar después.", "It takes 15 to 20 minutes. You can save and finish later."],
+  s0_li2: ["No se firma nada aquí. Las firmas se hacen en papel, frente al notario.", "Nothing is signed here. Signatures happen on paper, in front of the notary."],
+  s0_li3: ["Sus respuestas se guardan solo en este dispositivo.", "Your answers are kept only on this device."],
+  start: ["Empezar", "Start"], resume: ["Continuar un paquete guardado", "Continue a saved packet"],
+  remember: ["Recordar mis respuestas en este dispositivo", "Remember my answers on this device"],
+  remember_h: ["No lo marque en un teléfono o computadora que comparte con otras personas.", "Leave this off on a phone or computer you share with other people."],
+  s1_h: ["Su hogar", "Your household"],
+  q_state: ["¿En qué estado vive?", "Which state do you live in?"],
+  q_adults: ["¿Cuántos adultos viven en la casa?", "How many adults live in the home?"],
+  q_kids: ["¿Cuántos hijos menores de 18 años tiene?", "How many children under 18 do you have?"],
+  q_pets: ["¿Hay mascotas en la casa?", "Are there pets in the home?"],
+  q_pets_d: ["¿Qué mascotas y quién las cuidaría?", "Which pets, and who would care for them?"],
+  q_housing: ["¿Su vivienda es rentada o propia?", "Do you rent or own your home?"],
+  rent: ["Rento", "I rent"], own: ["Soy dueño(a)", "I own"], other: ["Otro", "Other"],
+  q_vehicle: ["¿Tiene un vehículo?", "Do you have a vehicle?"],
+  q_vcount: ["¿Cuántos vehículos?", "How many vehicles?"],
+  s2_h: ["La persona que cuidará a sus hijos", "The person who will care for your children"],
+  s2_p: ["Elija a un adulto en quien confíe por completo. Esta persona podrá tomar decisiones de escuela y de salud por sus hijos.", "Choose an adult you trust completely. This person will be able to make school and health decisions for your children."],
+  name: ["Nombre completo", "Full name"], addr: ["Dirección (calle y número)", "Street address"], city: ["Ciudad, estado y código postal", "City, state, and zip code"],
+  phone: ["Teléfono", "Phone"], email: ["Correo electrónico", "Email"], dob: ["Fecha de nacimiento", "Date of birth"],
+  q_cgstate: ["¿Dónde vive esta persona?", "Where does this person live?"], otherstate: ["Otro estado", "Another state"],
+  q_rel: ["Relación con los menores", "Relationship to the children"],
+  q_prop: ["¿Quiere que una persona de confianza pueda manejar su dinero, su vehículo y sus cosas si usted no puede?", "Do you want a trusted person to be able to handle your money, vehicle, and belongings if you cannot?"],
+  q_prop_h: ["Esto agrega el Poder general duradero. Da poder sobre todos sus bienes, así que elija con cuidado.", "This adds the General Durable Power of Attorney. It gives power over all of your property, so choose carefully."],
+  q_propsame: ["¿Es la misma persona que cuidará a sus hijos?", "Is it the same person who will care for your children?"],
+  prop_h: ["La persona que manejará sus bienes", "The person who will handle your property"],
+  s3_h: ["Usted y sus hijos", "You and your children"],
+  you: ["Usted (madre, padre o tutor)", "You (parent or guardian)"],
+  q_role: ["Usted es", "You are the"], parent: ["Madre o padre", "Parent"], guardian: ["Tutor legal", "Legal guardian"],
+  child: ["Menor", "Child"], pob: ["Lugar de nacimiento", "Place of birth"], passport: ["Pasaporte: número y país (si tiene)", "Passport: number and country (if any)"],
+  name_legal: ["Nombre completo, como aparece en el acta de nacimiento", "Full name, as on the birth certificate"],
+  s4_h: ["El otro padre o madre y los viajes", "The other parent and travel"],
+  op_name: ["Nombre del otro padre o madre", "The other parent's name"],
+  q_op: ["¿El otro padre o madre firmará el permiso de viaje? Si no, ¿por qué?", "Will the other parent sign the travel consent? If not, why?"],
+  q_opx: ["¿Por qué los otros padres o madres no firmarán?", "Why will the other parents not sign?"],
+  q_same: ["¿Todos sus hijos tienen el mismo otro padre o madre?", "Do all of your children have the same other parent?"],
+  q_anysign: ["¿Alguno de los otros padres o madres está disponible y dispuesto a firmar el permiso de viaje?", "Is any of the other parents available and willing to sign the travel consent?"],
+  q_anysign_h: ["Si ninguno puede firmar, todos sus hijos van en un solo permiso. Si alguno sí firma, sus hijos van en un permiso aparte que firman los dos.", "If none can sign, all of your children go on one consent. If one will sign, their children go on a separate consent that you both sign."],
+  op_of: ["Otro padre o madre de", "Other parent of"], signs_of: ["¿Firmará el otro padre o madre de", "Will the other parent sign for"],
+  g_people: ["Personas en la casa", "People in the home"], g_cgaddr: ["Dirección y teléfono de esta persona", "This person's address and phone"], g_myaddr: ["Su dirección y teléfono", "Your address and phone"],
+  g_ops: ["Los otros padres o madres", "The other parents"], g_opsign: ["¿Quién firmará?", "Who will sign?"], g_ta: ["El adulto que viajaría con sus hijos", "The adult who would travel with your children"],
+  g_vpapers: ["papeles y llaves", "papers and keys"], g_home: ["Su vivienda rentada", "Your rented home"], g_op: ["El otro padre o madre", "The other parent"],
+  op_abroad: ["Vive fuera de los Estados Unidos", "Lives outside the United States"], op_dead: ["Falleció", "Has died"], op_nocustody: ["No tiene custodia legal", "Has no legal custody"], op_other: ["Otra razón", "Another reason"], op_signs: ["Sí va a firmar", "They will sign"],
+  op_country: ["País donde vive", "Country where they live"], op_reason: ["Escriba la razón", "Write the reason"],
+  q_travel: ["¿Quién viajaría con sus hijos?", "Who would travel with your children?"], t_same: ["La misma persona que los cuidará", "The same person who will care for them"], t_other: ["Otra persona", "Someone else"],
+  q_end: ["¿Hasta qué fecha quiere que dure el poder para el cuidado de sus hijos?", "Until what date should the power of attorney for your children last?"],
+  q_end_h: ["La ley de Dakota del Norte permite seis meses como máximo desde el día en que firma. Ya pusimos una fecha segura; puede cambiarla.", "North Dakota law allows six months at most from the day you sign. We filled in a safe date; you can change it."],
+  s5_h: ["Vehículo y vivienda", "Vehicle and housing"],
+  vehicle: ["Vehículo", "Vehicle"], v_desc: ["Año, marca, modelo y color", "Year, make, model, and color"], v_plate: ["Placa y estado", "License plate and state"], v_vin: ["Número VIN", "VIN number"],
+  v_title: ["¿Tiene el título del vehículo en la mano?", "Do you have the vehicle title in hand?"], v_names: ["¿Qué nombres aparecen (o cree que aparecen) en el título?", "Whose names are (or do you think are) on the title?"],
+  v_reg: ["¿Tiene la tarjeta de registro vigente?", "Do you have a current registration card?"], v_ins: ["¿Tiene seguro del vehículo vigente?", "Do you have current vehicle insurance?"], v_keys: ["¿Dónde están las llaves?", "Where are the keys?"],
+  landlord: ["Dueño o administrador: nombre y teléfono", "Landlord or manager: name and phone"], rentamt: ["Renta mensual y día de pago", "Monthly rent and due date"], leaseend: ["Fecha en que termina el contrato", "Date the lease ends"],
+  h_wish: ["Si usted no está: ¿conservar la vivienda o terminar el contrato?", "If you are away: keep the home or end the lease?"],
+  nothing5: ["No hay nada que llenar en este paso. Continúe.", "There is nothing to fill in on this step. Continue."],
+  s6_h: ["Su paquete", "Your packet"],
+  s6_p: ["Según sus respuestas, esto es lo que necesita. Descargue el paquete, imprímalo y llévelo al notario sin firmar.", "Based on your answers, this is what you need. Download the packet, print it, and take it to the notary unsigned."],
+  notary: ["Notario", "Notary"],
+  d_sum: ["Hoja de información de la familia", "Family information sheet"], d_sum_d: ["Sus respuestas en una sola hoja para la persona encargada. No se firma.", "Your answers on one sheet for the caregiver. Not signed."],
+  d_minor: ["Poder para el cuidado de los hijos (formulario oficial del tribunal)", "Power of attorney for the children (official court form)"],
+  d_minor_d: ["El formulario tiene espacio para tres menores, así que se llena una copia por cada tres. Usted firma cada copia ante el notario.", "The form has room for three children, so one copy is filled for every three. You sign each copy before the notary."],
+  d_gd: ["Poder general duradero (formulario oficial del tribunal)", "General Durable Power of Attorney (official court form)"],
+  d_gd_d: ["Cubre solo lo que está a su nombre. En el párrafo 4, marque la primera casilla para que empiece el día en que firma.", "It covers only what is in your own name. In paragraph 4, check the first box so it starts the day you sign."],
+  d_travel: ["Permiso de viaje", "Travel consent"], d_travel_d: ["Un solo permiso con todos sus hijos, para viajar entre estados y fuera del país con otro adulto. Solo se separa cuando hay otros padres o madres distintos que sí van a firmar. No es un formulario del gobierno; ninguno existe.", "One consent listing all of your children, for travel between states and abroad with another adult. It is split only when there are different other parents who will sign. It is not a government form; none exists."],
+  sigs: ["Firmas ante notario", "Signatures before a notary"],
+  both_states: ["Usted y la persona encargada viven en estados distintos. Por seguridad, su paquete incluye el formulario para el cuidado de los hijos de los dos estados.", "You and the caregiver live in different states. To be safe, your packet includes the children's care form for both states."],
+  other_state: ["La persona encargada vive en otro estado. Pregunte a un abogado o a ayuda legal de ese estado si necesita su propio formulario.", "The caregiver lives in another state. Ask a lawyer or legal aid in that state whether it needs its own form."],
+  d_mnd: ["Delegación de autoridad de los padres de Minnesota, una por menor", "Minnesota Delegation of Parental Authority, one per child"],
+  d_mnd_d: ["Es el formulario de LawHelpMN, la red de ayuda legal de Minnesota (2026); el estado no publica uno propio. Dura un año como máximo. Usted firma ante el notario; la persona encargada firma su aceptación después, sin notario. Debe dar una copia al otro padre o madre dentro de 30 días, salvo las excepciones que el formulario explica.", "This is the form from LawHelpMN, Minnesota's legal aid network (2026); the state does not publish its own. It lasts one year at most. You sign before the notary; the caregiver signs the acceptance afterward, without a notary. You must give a copy to the other parent within 30 days, except as the form explains."],
+  d_mnp: ["Poder notarial de Minnesota, formulario corto oficial (Minnesota Statutory Short Form)", "Minnesota Statutory Short Form Power of Attorney (official form)"],
+  d_mnp_d: ["Para su dinero, su vehículo y sus cosas. La herramienta escribe los nombres y las direcciones; usted marca a mano los poderes que da, pone sus iniciales en el aviso y firma ante el notario. La persona que usted nombra también firma su parte.", "For your money, vehicle, and belongings. The tool types the names and addresses; you mark by hand the powers you give, initial the notice, and sign before the notary. The person you name also signs their part."],
+  q_endmn: ["¿Hasta qué fecha quiere que dure la delegación de Minnesota?", "Until what date should the Minnesota delegation last?"],
+  q_endmn_h: ["La ley de Minnesota permite un año como máximo desde el día en que firma. Ya pusimos una fecha segura; puede cambiarla.", "Minnesota law allows one year at most from the day you sign. We filled in a safe date; you can change it."],
+
+  gather: ["Papeles que le falta juntar", "Papers you still need to gather"],
+  g_title: ["Título del vehículo: pida un duplicado en la oficina de vehículos si no lo encuentra.", "Vehicle title: ask the motor vehicle office for a duplicate if you cannot find it."],
+  g_titleother: ["El título podría estar a nombre de otra persona. El poder general no cubre un vehículo que no está a su nombre.", "The title may be in another person's name. The general power of attorney does not cover a vehicle that is not in your name."],
+  g_reg: ["Tarjeta de registro del vehículo.", "Vehicle registration card."], g_ins: ["Tarjeta de seguro del vehículo.", "Vehicle insurance card."],
+  g_none: ["Nada pendiente según sus respuestas.", "Nothing outstanding based on your answers."],
+  dl: ["Descargar mi paquete (PDF)", "Download my packet (PDF)"], building: ["Armando su paquete…", "Building your packet…"], built: ["Listo. Revise la descarga.", "Done. Check your download."],
+  dl_unavail: ["Esta vista no permite descargar archivos. Abra el enlace en un navegador o en una computadora.", "This view cannot save files. Open the link in a browser or on a computer."],
+  dl_declined: ["No se guardó. Toque el botón otra vez cuando quiera.", "Not saved. Tap the button again whenever you like."],
+  err: ["Algo falló al armar el paquete: ", "Something went wrong building the packet: "],
+  save_h: ["Guardar para terminar después", "Save to finish later"],
+  save_p: ["Descarga un archivo pequeño protegido con una contraseña que usted elige. Para continuar, vuelva aquí y ábralo con esa contraseña. Si pierde el archivo o la contraseña, nadie puede recuperarlo.", "This downloads a small file locked with a password you choose. To continue, come back here and open it with that password. If you lose the file or the password, no one can recover it."],
+  savebtn: ["Guardar mi avance", "Save my progress"],
+  pw_short: ["La contraseña debe tener al menos 8 caracteres.", "The password must be at least 8 characters."], saved: ["Archivo guardado.", "File saved."],
+  open_pw: ["Contraseña del archivo guardado", "Password for the saved file"], openbtn: ["Abrir", "Open"], bad_pw: ["No se pudo abrir. Revise la contraseña y el archivo.", "Could not open it. Check the password and the file."],
+  pick: ["Elegir mi archivo guardado", "Choose my saved file"], picked: ["Archivo elegido: ", "File chosen: "],
+  erase: ["Borrar todo de este dispositivo", "Erase everything from this device"], erase2: ["Toque otra vez para borrar", "Tap again to erase"], erased: ["Borrado.", "Erased."],
+  edit: ["Cambiar mis respuestas", "Change my answers"],
+  r_h: ["Revise su paquete", "Review your packet"],
+  k_h: ["Antes de empezar: lea y acepte", "Before you start: read and agree"],
+  k_share1n: ["Sus respuestas nunca se envían a ningún servicio. Se imprimen en los formularios tal como usted las escribe, así que escriba en inglés lo que pueda, o pida ayuda para hacerlo.", "Your answers are never sent to any service. They print on the forms exactly as you type them, so write in English where you can, or ask someone to help you."],
+  foot_n: ["Esto es información legal, no asesoría legal, y no fue preparado por un abogado. Sus respuestas se quedan en este dispositivo: esta herramienta no las envía a ningún servicio.", "This is legal information, not legal advice, and it was not prepared by a lawyer. Your answers stay on this device: this tool does not send them to any service."],
+  k_share_h: ["Qué información puede salir de este dispositivo", "What information may leave this device"],
+  k_share1: ["Si usted escribe en un idioma que no es inglés, solo estas respuestas se envían a Claude, un servicio de inteligencia artificial de la empresa Anthropic, para traducirlas al inglés: la relación de una persona con sus hijos, la nota sobre sus mascotas, los poderes específicos que usted escriba, la razón por la que el otro padre o madre no firma y el país donde vive, la descripción del vehículo, dónde están las llaves, la renta y sus deseos sobre la vivienda, y el medio de transporte de un viaje. Así una escuela, una clínica o un notario puede leer sus formularios.", "If you write in a language other than English, only these answers are sent to Claude, an artificial intelligence service from the company Anthropic, to be translated into English: a person's relationship to your children, the note about your pets, any specific powers you write, the reason the other parent is not signing and the country where they live, the vehicle description, where the keys are, the rent and your wishes about your home, and the transportation for a trip. This is so a school, a clinic, or a notary can read your forms."],
+  k_share1b: ["Antes de enviar esas respuestas, la herramienta tapa los nombres y las direcciones que usted ya escribió en otras preguntas, y cualquier teléfono, correo o número, y los vuelve a poner después, aquí en su dispositivo. Para mayor seguridad, no escriba en esas respuestas el nombre de ninguna otra persona.", "Before those answers are sent, the tool covers up the names and addresses you already typed in other questions, and any phone number, email, or number, and puts them back afterward, here on your device. To be safe, do not write any other person's name in those answers."],
+  k_share4: ["Anthropic dice que borra el texto que recibe para traducir en un plazo de 30 días y que no lo usa para entrenar sus modelos.", "Anthropic says it deletes the text it receives for translation within 30 days and does not use it to train its models."],
+  k_share2: ["Si elige un idioma con traducción automática, las preguntas de esta herramienta se envían a Claude para traducirlas. Sus respuestas no van con ellas.", "If you choose a language with automatic translation, this tool's questions are sent to Claude to be translated. Your answers do not go with them."],
+  k_share3: ["Si usa la lectura en voz alta, el texto de las preguntas y de las explicaciones se envía al servicio de voz para leerlo. Sus respuestas no se leen en voz alta.", "If you use read-aloud, the text of the questions and explanations is sent to the voice service to be read. Your answers are not read aloud."],
+  k_not_h: ["Lo que NUNCA se envía", "What is NEVER sent"],
+  k_not1: ["Nombres, fechas y lugares de nacimiento, direcciones, teléfonos, correos electrónicos, números de pasaporte o de identificación, placas, números VIN, el destino y la dirección de un viaje, y los datos del dueño de su vivienda. Esto se queda en su dispositivo y se imprime tal como usted lo escribe.", "Names, dates and places of birth, addresses, phone numbers, email addresses, passport or ID numbers, license plates, VIN numbers, a trip's destination and address, and your landlord's details. These stay on your device and print exactly as you type them."],
+  k_not2: ["Su paquete terminado. Se arma en este dispositivo y se guarda solo donde usted lo descargue.", "Your finished packet. It is built on this device and saved only where you download it."],
+  k_not3: ["Esta herramienta no guarda sus respuestas en ningún servidor. Nadie de nuestro grupo puede verlas.", "This tool does not store your answers on any server. No one in our group can see them."],
+  k_legal_h: ["Esto no es asesoría legal", "This is not legal advice"],
+  k_legal1: ["Esta herramienta y los documentos que produce son información legal, no asesoría legal. No fueron preparados por un abogado, y usarlos no crea una relación de abogado y cliente.", "This tool and the documents it produces are legal information, not legal advice. They were not prepared by a lawyer, and using them does not create an attorney-client relationship."],
+  k_legal2: ["Siempre es mejor que un abogado revise sus formularios, si tiene uno disponible. Las leyes cambian y cada familia es distinta.", "It is always best to have an attorney review your forms, if you have one available. Laws change and every family is different."],
+  k_legal3: ["Ningún formulario garantiza que una escuela, una clínica, un banco o un oficial lo acepte.", "No form guarantees that a school, a clinic, a bank, or an officer will accept it."],
+  k_how_h: ["Cómo funciona", "How it works"],
+  k_how1: ["Usted responde preguntas, una pantalla a la vez. Después revisa cada documento, descarga su paquete, lo imprime y lo lleva sin firmar a un notario.", "You answer questions, one screen at a time. Then you review each document, download your packet, print it, and take it unsigned to a notary."],
+  k_how2: ["Para guardar su avance: toque «Guardar para terminar después» debajo de cualquier pregunta, elija una contraseña y guarde el archivo pequeño que se descarga.", "To save your progress: tap “Save to finish later” below any question, choose a password, and keep the small file that downloads."],
+  k_how3: ["Para continuar otro día: abra esta herramienta, pase estas primeras pantallas y toque «Continuar un paquete guardado». Elija su archivo y escriba la contraseña. Seguirá donde se quedó. Si pierde el archivo o la contraseña, nadie puede recuperarlos.", "To continue another day: open this tool, go through these first screens, and tap “Continue a saved packet.” Choose your file and type the password. You will pick up where you left off. If you lose the file or the password, no one can recover them."],
+  k_how4: ["Si se pierde la conexión: sus respuestas siguen en la pantalla mientras no cierre ni recargue la página, y puede seguir contestando. La traducción, la voz y la vista de las páginas necesitan conexión, así que espere a tenerla para revisar y descargar. Si la página se cierra o se recarga, las respuestas se pierden, a menos que haya guardado su avance o marcado «Recordar mis respuestas en este dispositivo».", "If the connection is lost: your answers stay on the screen as long as you do not close or reload the page, and you can keep answering. Translation, the voice, and the page view need a connection, so wait until you have one to review and download. If the page closes or reloads, your answers are lost unless you saved your progress or checked “Remember my answers on this device.”"],
+  k_agree: ["Leí o escuché esta página. Entiendo qué información puede compartirse y que esto no es asesoría legal, y estoy de acuerdo en continuar.", "I have read or listened to this page. I understand what information may be shared and that this is not legal advice, and I agree to continue."],
+  k_need: ["Marque la casilla para continuar.", "Check the box to continue."],
+  l_h: ["Elija su idioma", "Choose your language"], l_other: ["Otro idioma", "Another language"], l_wait: ["Los idiomas marcados con ◦ se traducen automáticamente y tardan un momento la primera vez.", "Languages marked with ◦ are translated automatically and take a moment the first time."],
+  a_h: ["¿Quiere escuchar las preguntas?", "Would you like to hear the questions?"], a_p: ["Puede cambiarlo en cualquier momento con los botones de arriba de cada pregunta.", "You can change this at any time with the buttons above each question."], a_try: ["Probar la voz", "Try the voice"],
+  done_pct: ["completado", "complete"], ch_step: ["¡Paso completo!", "Step complete!"],
+  ch1: ["Buen comienzo. Cada respuesta protege a su familia.", "A good start. Every answer protects your family."], ch2: ["Ya eligió quién cuidará a sus hijos. Ese es el paso más importante.", "You have chosen who will care for your children. That is the most important step."],
+  ch3: ["Los datos de sus hijos están listos.", "Your children's details are ready."], ch4: ["Ya casi termina. Solo falta un poco.", "You are almost done. Just a little more."],
+  ch5: ["¡Terminó todas las preguntas! Ahora revise su paquete.", "You finished every question! Now review your packet."], ch6: ["¡Lo logró! Su paquete está listo para descargar e imprimir.", "You did it! Your packet is ready to download and print."],
+  ch_doc: ["Documento revisado.", "Document reviewed."], r_pages: ["Así se verá impreso", "This is how it will print"], r_prep: ["Preparando la vista de las páginas…", "Preparing the page view…"], r_nopages: ["No se pudo mostrar la página. Revise la lista de abajo.", "The page could not be shown. Check the list below."],
+  r_list: ["Los mismos datos, en lista", "The same details, as a list"], r_zoom: ["Toque una página para verla más grande.", "Tap a page to see it larger."], r_doc: ["Documento", "Document"], r_says: ["Lo que dirá este documento", "What this document will say"],
+  r_check: ["Revise cada dato y la ortografía de cada nombre, letra por letra. Lo que está en blanco se imprimirá en blanco.", "Check every detail and the spelling of every name, letter by letter. Anything blank will print blank."],
+  r_ok: ["Está correcto", "This is correct"], r_fix: ["Corregir algo", "Fix something"], r_again: ["Revisar todo otra vez", "Review everything again"], r_blank: ["(en blanco)", "(blank)"],
+  r_copies: ["Copias", "Copies"], r_auth: ["Autoridad que da", "Authority you give"], r_until: ["Dura hasta", "Lasts until"], r_start: ["Empieza", "Starts"], r_powers: ["Poderes", "Powers"], r_travel: ["Viajes permitidos", "Travel allowed"], r_adult: ["Adulto que viaja", "Traveling adult"], r_you: ["Usted", "You"],
+  e_what: ["Qué es", "What it is"], e_why: ["Por qué lo necesita", "Why you need it"], e_how: ["Cómo se usa", "How to use it"],
+  e_sum_what: ["Una hoja con la información de su familia: contactos, hijos, vehículo y vivienda.", "A sheet with your family's information: contacts, children, vehicle, and housing."],
+  e_sum_why: ["Si usted no está, la persona encargada necesita saber a quién llamar, dónde están las cosas y qué desea usted.", "If you are away, the caregiver needs to know who to call, where things are, and what you want."],
+  e_sum_how: ["No se firma. Guárdela con el paquete en un lugar seguro y dé una copia a la persona encargada.", "It is not signed. Keep it with the packet in a safe place and give a copy to the caregiver."],
+  e_ndm_what: ["El formulario oficial de los tribunales de Dakota del Norte que da a la persona encargada la autoridad para cuidar a sus hijos y tomar decisiones de escuela y de salud.", "The official North Dakota court form that gives the caregiver authority to care for your children and make school and health decisions."],
+  e_ndm_why: ["Sin este papel, la escuela o la clínica pueden negarse a tratar con la persona encargada si usted es detenido(a) o deportado(a).", "Without this paper, the school or clinic may refuse to deal with the caregiver if you are detained or deported."],
+  e_ndm_how: ["Firme cada copia solo frente al notario y escriba la fecha ese día. Dura seis meses como máximo, así que firme una nueva antes de que venza. Dé el original a la persona encargada y guarde una copia. Usted conserva todos sus derechos y puede cancelarlo por escrito. No es una orden de un tribunal.", "Sign each copy only in front of the notary and write the date that day. It lasts six months at most, so sign a new one before it ends. Give the original to the caregiver and keep a copy. You keep all of your rights and can cancel it in writing. It is not a court order."],
+  e_mnd_what: ["La Delegación de autoridad de los padres de Minnesota (DOPA). Da a la persona encargada la autoridad para cuidar a su hijo o hija y tomar decisiones de escuela y de salud. Hay una por cada menor.", "The Minnesota Delegation of Parental Authority (DOPA). It gives the caregiver authority to care for your child and make school and health decisions. There is one for each child."],
+  e_mnd_why: ["Sin este papel, la escuela o la clínica pueden negarse a tratar con la persona encargada si usted no está.", "Without this paper, the school or clinic may refuse to deal with the caregiver if you are away."],
+  e_mnd_how: ["Firme solo frente al notario y escriba la fecha ese día. La persona encargada firma su aceptación después, sin notario. Dura un año como máximo. Debe dar o enviar una copia al otro padre o madre dentro de 30 días, salvo las excepciones que el formulario explica. Usted puede cancelarlo por escrito.", "Sign only in front of the notary and write the date that day. The caregiver signs the acceptance afterward, without a notary. It lasts one year at most. You must give or mail a copy to the other parent within 30 days, except as the form explains. You can cancel it in writing."],
+  e_ndp_what: ["El Poder general duradero de los tribunales de Dakota del Norte. Permite que una persona de confianza maneje su dinero y sus bienes, incluido un vehículo que está a nombre de usted.", "The North Dakota courts' General Durable Power of Attorney. It lets a trusted person handle your money and property, including a vehicle in your name."],
+  e_ndp_why: ["Si usted es detenido(a) o deportado(a), alguien tiene que poder vender o mover su carro, pagar la renta y cerrar sus cuentas.", "If you are detained or deported, someone must be able to sell or move your car, pay the rent, and close your accounts."],
+  e_ndp_how: ["Firme solo frente al notario y escriba las fechas ese día. Cubre solo lo que está a su nombre. Da poder sobre todos sus bienes, así que elija a alguien en quien confíe por completo. Puede cancelarlo por escrito. Un banco o la oficina de vehículos puede pedir su propio formulario.", "Sign only in front of the notary and write the dates that day. It covers only what is in your own name. It gives power over all of your property, so choose someone you trust completely. You can cancel it in writing. A bank or the motor vehicle office may ask for its own form."],
+  e_mnp_what: ["El Poder notarial de Minnesota, formulario corto oficial. Permite que una persona de confianza maneje su dinero y sus bienes, incluido un vehículo que está a nombre de usted.", "The official Minnesota Statutory Short Form Power of Attorney. It lets a trusted person handle your money and property, including a vehicle in your name."],
+  e_mnp_why: ["Si usted es detenido(a) o deportado(a), alguien tiene que poder vender o mover su carro, pagar la renta y cerrar sus cuentas.", "If you are detained or deported, someone must be able to sell or move your car, pay the rent, and close your accounts."],
+  e_mnp_how: ["Lea el aviso y ponga sus iniciales donde el formulario lo pide. Firme solo frente al notario y escriba la fecha ese día. La persona que usted nombra también firma su parte. Cubre solo lo que está a su nombre. Puede cancelarlo por escrito.", "Read the notice and write your initials where the form asks. Sign only in front of the notary and write the date that day. The person you name also signs their part. It covers only what is in your own name. You can cancel it in writing."],
+  e_trav_what: ["Un permiso para que sus hijos viajen con otro adulto, entre estados y fuera del país.", "A consent for your children to travel with another adult, between states and out of the country."],
+  e_trav_why: ["Las aerolíneas y los oficiales de la frontera pueden pedir prueba de que la madre o el padre está de acuerdo, por ejemplo si sus hijos viajan para reunirse con usted.", "Airlines and border officers may ask for proof that a parent agrees, for example if your children travel to join you."],
+  e_trav_how: ["Firme solo frente al notario y escriba la fecha ese día. No es un formulario del gobierno. Otros países tienen sus propias reglas, así que pregunte al consulado antes de viajar. El adulto debe llevar también las actas de nacimiento y los pasaportes.", "Sign only in front of the notary and write the date that day. It is not a government form. Other countries have their own rules, so ask the consulate before traveling. The adult should also carry the birth certificates and passports."],
+  x_fs_title: ["Hoja de información de la familia", "Family information sheet"], x_fs_sub: ["Para la persona encargada. No se firma. Guárdela en un lugar seguro.", "For the caregiver. Not signed. Keep it in a safe place."],
+  x_parent: ["Madre, padre o tutor", "Parent or guardian"], x_name: ["Nombre", "Name"], x_addr: ["Dirección", "Address"], x_phone: ["Teléfono", "Phone"], x_email: ["Correo electrónico", "Email"], x_adults: ["Adultos en la casa", "Adults in the home"],
+  x_children: ["Hijos", "Children"], x_namedob: ["Nombre y fecha de nacimiento", "Name and date of birth"], x_cg: ["Persona encargada de los hijos", "Caregiver for the children"], x_rel: ["Relación", "Relationship"],
+  x_prop: ["Persona que manejará los bienes", "Person who will handle property"], x_op: ["El otro padre o madre", "The other parent"], x_country: ["País", "Country"], x_pets: ["Mascotas", "Pets"], x_petsd: ["Mascotas y quién las cuidará", "Pets and who will care for them"],
+  x_vehicle: ["Vehículo", "Vehicle"], x_vdesc: ["Año, marca, modelo, color", "Year, make, model, color"], x_plate: ["Placa", "Plate"], x_title: ["Título en la mano", "Title in hand"], x_tnames: ["Nombres en el título", "Names on the title"],
+  x_reg: ["Registro vigente", "Current registration"], x_ins: ["Seguro vigente", "Current insurance"], x_keys: ["Llaves", "Keys"], x_housing: ["Vivienda", "Housing"], x_rentown: ["Rentada o propia", "Rent or own"],
+  x_landlord: ["Dueño o administrador", "Landlord or manager"], x_rent: ["Renta y día de pago", "Rent and due date"], x_lease: ["Fin del contrato", "Lease ends"], x_wish: ["Deseo", "Wish"], x_before: ["Antes de firmar", "Before you sign"],
+  x_beforep: ["Llene todo, pero NO firme hasta estar frente al notario. Lleve una identificación con foto.", "Fill in everything, but do NOT sign until you are in front of the notary. Bring a photo ID."],
+  c_title: ["CONSENTIMIENTO PARA EL VIAJE DE MENORES", "CONSENT FOR MINOR CHILDREN TO TRAVEL"], c_ctrl: ["Se muestra primero una traducción no oficial. El texto en inglés es el que rige.", "An unofficial translation is shown first. The English text controls."],
+  c_state: ["Estado de", "State of"], c_county: ["Condado de", "County of"], c_1: ["1. El menor o los menores.", "1. The child or children."], c_child: ["Menor", "Child"], c_full: ["Nombre completo", "Full name"], c_dob: ["Fecha de nacimiento", "Date of birth"],
+  c_pob: ["Lugar de nacimiento", "Place of birth"], c_pass: ["Número de pasaporte y país", "Passport number and country"], c_2: ["2. Los padres o tutores legales.", "2. The parents or legal guardians."],
+  c_signer: ["Madre, padre o tutor legal que firma este formulario:", "Parent or legal guardian signing this form:"], c_tel: ["Teléfono", "Telephone"], c_other: ["El otro padre o madre, o los otros", "Other parent or parents"],
+  c_also: ["El otro padre o madre también da su consentimiento y firma abajo.", "The other parent also consents and signs this form below."], c_why: ["El otro padre o madre no firma porque (marque una):", "The other parent is not signing because (check one):"],
+  c_w1: ["el otro padre o madre vive fuera de los Estados Unidos y no está disponible para firmar.", "the other parent lives outside the United States and is not available to sign."], c_w1c: ["País donde vive el otro padre o madre", "Country where the other parent lives"],
+  c_w2: ["el otro padre o madre falleció.", "the other parent has died."], c_w3: ["el otro padre o madre no tiene custodia legal. Adjunto prueba (orden del tribunal o acta de nacimiento con un solo padre o madre).", "the other parent has no legal custody. I am attaching proof (court order or birth certificate naming one parent)."],
+  c_w4: ["otra razón (escrita en la línea de abajo).", "other reason (written on the line below)."], c_w4r: ["Otra razón", "Other reason"],
+  c_3: ["3. El adulto que viaja con el menor o los menores.", "3. The adult traveling with the child or children."], c_rel: ["Relación con el menor o los menores", "Relationship to the child or children"], c_id: ["Número de pasaporte o identificación y país", "Passport or ID number and country"],
+  c_4: ["4. El viaje (marque una).", "4. The travel (check one)."], c_one: ["Un solo viaje, descrito en las líneas de abajo.", "One trip, described on the lines below."], c_dest: ["Destino (ciudad, estado, país)", "Destination (city, state, country)"],
+  c_leave: ["Fecha de salida", "Leaving on"], c_ret: ["Fecha de regreso", "Returning on"], c_how: ["Aerolínea, vuelo u otro transporte", "Airline, flight, or other transportation"], c_stay: ["Dirección donde se quedarán", "Address where the child or children will stay"],
+  c_any: ["Cualquier viaje entre estados dentro de los Estados Unidos, y cualquier viaje de entrada o salida de los Estados Unidos, entre las dos fechas de abajo (seis meses como máximo).", "Any travel between states inside the United States, and any travel into or out of the United States, between the two dates below (no more than six months)."],
+  c_from: ["Desde (fecha)", "From (date)"], c_to: ["Hasta (fecha)", "To (date)"], c_5: ["5. Consentimiento.", "5. Consent."],
+  c_5p: ["Soy la madre, el padre o el tutor legal del menor o los menores nombrados arriba. Reconozco que viajan, incluso fuera del país, con el adulto nombrado en el párrafo 3, con mi permiso. Ese adulto tiene mi permiso para llevarlos entre estados dentro de los Estados Unidos y a través de fronteras internacionales, para el viaje descrito en el párrafo 4.", "I am the parent or legal guardian of the child or children named above. I acknowledge that they are traveling, including outside the country, with the adult named in paragraph 3, with my permission. That adult has my permission to take them between states inside the United States and across international borders, for the travel described in paragraph 4."],
+  c_6: ["6. Atención médica durante el viaje.", "6. Medical care during travel."],
+  c_6p: ["El adulto nombrado en el párrafo 3 puede dar consentimiento para cualquier atención médica, dental u hospitalaria que un proveedor con licencia recomiende para ellos durante el viaje, y puede recibir su información de salud con ese fin.", "The adult named in paragraph 3 may consent to any medical, dental, or hospital care that a licensed provider recommends for them during the travel, and may receive their health information for that purpose."],
+  c_A: ["Firma de la madre, el padre o el tutor legal.", "Signature of parent or legal guardian."], c_Ap: ["Juro o afirmo que las declaraciones de este documento son verdaderas.", "I swear or affirm that the statements in this document are true."],
+  c_date: ["Fecha", "Date"], c_sig: ["Firma", "Signature"], c_print: ["Nombre en letra de molde", "Printed name"], c_B: ["Firma del otro padre o madre.", "Signature of the other parent."],
+  c_Bp: ["Soy el otro padre o madre del menor o los menores nombrados arriba, y doy el mismo consentimiento.", "I am the other parent of the child or children named above, and I give the same consent."],
+  c_N: ["Certificado notarial (lo llena el notario).", "Notarial certificate (completed by the notary)."], c_Np: ["Firmado y jurado (o afirmado) ante mí en la fecha de abajo por la persona o las personas nombradas abajo.", "Signed and sworn to (or affirmed) before me on the date below by the person or persons named below."],
+  c_Nn: ["Nombre o nombres de quienes firman", "Name or names of persons signing"], c_Ns: ["Firma y sello del notario público", "Signature and stamp of Notary Public"], c_Ne: ["Mi comisión vence", "My commission expires"],
+  tr_ans: ["Traducir al inglés mis respuestas escritas", "Translate my written answers into English"],
+  tr_ans_h: ["Los formularios mostrarán lo que usted escribió y su traducción al inglés. Para traducir, se envían a Claude solo las respuestas de texto libre (como la relación o sus deseos). Nunca se envían nombres, fechas, direcciones ni números.", "The forms will show what you wrote and its English translation. To translate, only free-text answers (such as the relationship or your wishes) are sent to Claude. Names, dates, addresses, and numbers are never sent."],
+  auto_tr: ["Traducción automática, no revisada por una persona. Si algo no está claro, cambie a español o inglés. Los formularios que se firman están en inglés.", "Automatic translation, not reviewed by a person. If anything is unclear, switch to English or Spanish. The forms you sign are in English."],
+  latin: ["Escriba los nombres y las direcciones con letras latinas (A, B, C), como aparecen en la identificación.", "Type names and addresses in Latin letters (A, B, C), as they appear on the ID."],
+  v_btn: ["Ver voces e idiomas disponibles", "See available voices and languages"], v_h: ["Voz", "Voice"], v_default: ["La voz normal de esta persona", "This person's usual voice"], v_try: ["Probar", "Try it"],
+  v_langs: ["Idiomas que esta voz puede leer", "Languages this voice can read"], v_none: ["Esta vista no dio una lista.", "This view did not give a list."],
+  v_speed: ["Velocidad", "Speed"], v_slow: ["Lenta", "Slow"], v_norm: ["Normal", "Normal"], v_fast: ["Rápida", "Fast"],
+  v_sample: ["Hola. Así suena esta voz cuando le lee las preguntas.", "Hello. This is how this voice sounds when it reads the questions to you."],
+  q_gdstart: ["¿Cuándo debe empezar el poder sobre sus bienes?", "When should the power over your property start?"],
+  q_gdstart_h: ["Para una detención o deportación debe empezar el día en que firma. Si elige la segunda opción, no empezaría por una detención.", "For detention or deportation it should start the day you sign. With the second option it would not start because of a detention."],
+  gd_sign: ["El día en que firmo", "The day I sign"], gd_incap: ["Solo si quedo incapacitado(a)", "Only if I become incapacitated"],
+  q_mnpow: ["¿Qué poderes quiere dar sobre sus bienes?", "Which powers over your property do you want to give?"],
+  q_mnpow_h: ["Todos los poderes permite, entre otras cosas, vender o traspasar un vehículo y manejar cuentas de banco.", "All powers allows, among other things, selling or transferring a vehicle and handling bank accounts."],
+  mp_all: ["Todos los poderes", "All powers"], mp_some: ["Elegir uno por uno", "Choose one by one"], g_mnpow: ["Marque los poderes que quiere dar", "Check the powers you want to give"],
+  pw: ["Contraseña (8 caracteres o más)", "Password (8 characters or more)"],
+  pA: ["Bienes raíces (casa, terreno)", "Real property (house, land)"], pB: ["Bienes muebles: vehículos, muebles, cosas", "Tangible personal property: vehicles, furniture, belongings"], pC: ["Bonos, acciones e inversiones", "Bonds, shares, and investments"], pD: ["Cuentas de banco", "Banking"],
+  pE: ["Manejo de un negocio", "Business operations"], pF: ["Seguros", "Insurance"], pG: ["Herencias y beneficiarios", "Beneficiary transactions"], pH: ["Regalos", "Gifts"], pI: ["Fideicomisos", "Fiduciary transactions"],
+  pJ: ["Reclamos y demandas", "Claims and litigation"], pK: ["Gastos de la familia", "Family maintenance"], pL: ["Beneficios del servicio militar", "Military service benefits"], pM: ["Documentos, informes e impuestos", "Records, reports, and statements"],
+  q_mndur: ["¿Debe seguir vigente este poder si usted queda incapacitado(a)?", "Should this power stay in effect if you become incapacitated?"],
+  q_mngift: ["¿Puede esta persona darse regalos a sí misma con los bienes de usted?", "May this person make gifts to themselves from your property?"],
+  q_mnacct: ["¿Debe esta persona rendirle cuentas por escrito?", "Must this person give you a written accounting?"], ac_req: ["Solo si yo lo pido", "Only if I ask"], ac_year: ["Sí, cada año", "Yes, every year"],
+  q_ttype: ["¿Para qué viajes da permiso?", "Which travel are you allowing?"], tt_any: ["Cualquier viaje entre dos fechas", "Any travel between two dates"], tt_one: ["Un solo viaje", "One trip only"],
+  q_ttype_h: ["Cualquier viaje cubre viajes entre estados y fuera del país por hasta seis meses.", "Any travel covers trips between states and abroad for up to six months."],
+  g_tdates: ["Fechas del permiso de viaje", "Dates for the travel consent"], t_from: ["Desde", "From"], t_to: ["Hasta (seis meses como máximo)", "To (six months at most)"],
+  g_trip: ["El viaje", "The trip"], tr_dest: ["Destino (ciudad, estado, país)", "Destination (city, state, country)"], tr_leave: ["Fecha de salida", "Leaving on"], tr_ret: ["Fecha de regreso", "Returning on"], tr_how: ["Aerolínea, vuelo u otro transporte", "Airline, flight, or other transportation"], tr_stay: ["Dirección donde se quedarán", "Address where they will stay"],
+  g_taid: ["Identificación del adulto que viajaría", "ID of the adult who would travel"], ta_id: ["Pasaporte o identificación: número y país", "Passport or ID: number and country"], ta_id_h: ["Si no lo sabe, déjelo en blanco y esa línea quedará vacía.", "If you do not know it, leave it blank and that line stays empty."],
+  g_sign: ["Dónde va a firmar", "Where you will sign"], sg_date: ["¿Qué día va a firmar ante el notario?", "What day will you sign before the notary?"],
+  sg_date_h: ["Esta fecha se escribe en todos los formularios. Si cambia el día, cambie la fecha aquí y descargue el paquete otra vez.", "This date is typed on every form. If the day changes, change the date here and download the packet again."],
+  sg_county: ["Condado donde va a firmar", "County where you will sign"], sg_county_h: ["Por ejemplo: Grand Forks o Polk.", "For example: Grand Forks or Polk."], sg_state: ["Estado donde va a firmar", "State where you will sign"],
+  byhand: ["Lo único que se escribe a mano, frente al notario: la fecha del día en que firma, su firma (y sus iniciales en el aviso del formulario de Minnesota), la firma de la persona encargada donde se pide, y la parte del notario.", "The only things written by hand, in front of the notary: the date of the day you sign, your signature (and your initials on the notice in the Minnesota form), the caregiver's signature where asked, and the notary's part."],
+  read: ["Escuchar", "Listen"], question: ["Pregunta", "Question"],
+  q_mode: ["¿Cómo quiere hacer las preguntas?", "How would you like to go through the questions?"],
+  q_mode_h: ["Puede cambiarlo, pausar la voz o apagarla en cualquier momento.", "You can change this, pause the voice, or turn it off at any time."],
+  m_read: ["Que me las lean en voz alta", "Read them aloud to me"], m_self: ["Las leo yo", "I will read them myself"],
+  auto: ["Leer cada pregunta automáticamente", "Read each question automatically"], pause: ["Pausar", "Pause"], resume_v: ["Seguir", "Resume"], stopread: ["Detener la lectura", "Stop reading"], listen: ["Escuchar", "Listen"], options: ["Opciones", "Options"],
+  read_un: ["La lectura en voz alta no está disponible en esta vista.", "Reading aloud is not available in this view."],
+  q_scope: ["¿Qué autoridad quiere darle a esta persona sobre sus hijos?", "What authority do you want to give this person over your children?"],
+  q_scope_h: ["El formulario del tribunal le pide elegir una de las dos. Con la primera, la persona puede encargarse de la escuela, la atención médica y el cuidado diario. Ninguna de las dos permite dar permiso para un matrimonio o una adopción.", "The court form asks you to choose one of the two. With the first, the person can handle school, health care, and daily care. Neither one allows consent to a marriage or an adoption."],
+  sc_all: ["Toda la autoridad que yo tengo como madre o padre", "All the authority I have as a parent"], sc_spec: ["Solo lo que yo escriba", "Only what I write"],
+  sc_text: ["Escriba qué puede hacer esta persona", "Write what this person may do"],
+  g_adults: ["Cuente a todos los adultos, incluido usted.", "Count every adult, including yourself."],
+  g_kids: ["Cuente solo a sus hijos menores de 18 años. Se prepara un permiso de viaje para cada uno.", "Count only your children under 18. One travel consent is prepared for each."],
+  g_fullname: ["Escriba todos los nombres y apellidos, como aparecen en la identificación.", "Write every first and last name, as shown on the ID."],
+  g_myname: ["Escriba todos sus nombres y apellidos. Debe coincidir con la identificación que le mostrará al notario.", "Write all of your first and last names. It must match the ID you will show the notary."],
+  g_rel: ["Por ejemplo: tía, abuela, amigo de la familia.", "For example: aunt, grandmother, family friend."],
+  g_addr: ["Número y calle, y el número de apartamento si tiene.", "Number and street, and the apartment number if there is one."],
+  g_city: ["Por ejemplo: Grand Forks, ND 58201.", "For example: Grand Forks, ND 58201."],
+  g_phone: ["Con el código de área.", "Include the area code."],
+  g_pob: ["Ciudad, estado y país.", "City, state, and country."],
+  g_passport: ["Déjelo en blanco si no tiene pasaporte.", "Leave it blank if there is no passport."],
+  g_vdesc: ["Por ejemplo: 2012 Honda Odyssey gris.", "For example: 2012 Honda Odyssey, gray."],
+  g_vin: ["Son 17 letras y números. Está en la tarjeta de registro y en el tablero, del lado del conductor.", "It is 17 letters and numbers. It is on the registration card and on the dashboard, driver's side."],
+  g_vnames: ["Si no está seguro(a), escriba quién cree que aparece.", "If you are not sure, write who you think is listed."],
+  g_cgstate: ["Si vive al otro lado del río, en Minnesota, también conviene llenar los formularios de ese estado.", "If they live across the river in Minnesota, it is wise to fill out that state's forms too."],
+  g_op: ["El permiso de viaje lleva solo su firma, así que debe explicar por qué el otro padre o madre no firma.", "The travel consent carries only your signature, so it must say why the other parent is not signing."]
+};
+const GUIDE = { adults: "g_adults", kids: "g_kids", "cg.name": "g_fullname", "cg.rel": "g_rel", "cg.addr": "g_addr", "cg.city": "g_city", "cg.phone": "g_phone", "cg.state": "g_cgstate",
+  "prop.name": "g_fullname", "prop.addr": "g_addr", "prop.city": "g_city", "me.name": "g_myname", "me.addr": "g_addr", "me.city": "g_city", "me.phone": "g_phone",
+  "children.name": "g_fullname", "children.pob": "g_pob", "children.passport": "g_passport", "op.name": "g_fullname", "op.why": "g_op", "ta.name": "g_fullname", "ta.rel": "g_rel", "ta.phone": "g_phone",
+  "vehicles.desc": "g_vdesc", "vehicles.vin": "g_vin", "vehicles.names": "g_vnames" };
+const guideFor = path => { const k = GUIDE[path.replace(/\.\d+\./, ".")]; return k ? t(k) : ""; };
+let L = "es";
+const LANGS = [["es", "Español"], ["en", "English"], ["so", "Soomaali (Somali)"], ["fr", "Français (French)"], ["ar", "العربية (Arabic)"], ["sw", "Kiswahili (Swahili)"], ["ne", "नेपाली (Nepali)"], ["vi", "Tiếng Việt (Vietnamese)"], ["zh", "中文 (Chinese)"], ["pt", "Português (Portuguese)"], ["ht", "Kreyòl ayisyen (Haitian Creole)"], ["am", "አማርኛ (Amharic)"], ["ti", "ትግርኛ (Tigrinya)"], ["om", "Afaan Oromoo (Oromo)"], ["fa-AF", "دری (Dari)"], ["ps", "پښتو (Pashto)"], ["uk", "Українська (Ukrainian)"], ["ru", "Русский (Russian)"], ["hmn", "Hmoob (Hmong)"], ["kar", "ကညီ (Karen)"], ["my", "မြန်မာ (Burmese)"], ["rw", "Ikinyarwanda (Kinyarwanda)"], ["bs", "Bosanski (Bosnian)"], ["hi", "हिन्दी (Hindi)"], ["ur", "اردو (Urdu)"], ["tl", "Tagalog"], ["km", "ភាសាខ្មែរ (Khmer)"], ["lo", "ລາວ (Lao)"], ["ku", "Kurdî (Kurdish)"], ["ko", "한국어 (Korean)"], ["other", "Otro idioma / Other language…"]];
+const RTL = ["ar", "fa-AF", "ps", "ur"], TR = {};
+const SEND_ANSWERS = !(window.SITE && window.SITE.translateAnswers === false); // typed answers are sent for English translation only when a site turns this on
+let LNAME = "";
+const t = k => L === "es" ? T[k][0] : L === "en" ? T[k][1] : (TR[L] && TR[L][k]) || T[k][1];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ---------- state ---------- */
+const blankChild = () => ({ name: "", dob: "", pob: "", passport: "", opName: "", opSigns: "no" });
+const blankVehicle = () => ({ desc: "", plate: "", vin: "", title: "", names: "", reg: "", ins: "", keys: "" });
+function fresh() {
+  return { v: 1, step: 0, i0: 0, ack: false, qi: 0, rev: 0, autoRead: "no", trAns: "yes", voice: "", rate: "1", remember: false, state: "ND", adults: "1", kids: "1", pets: "no", petsDetail: "", housing: "rent", hasVehicle: "no", vcount: "1",
+    cg: { name: "", addr: "", city: "", phone: "", rel: "", state: "ND" }, scope: "all", scopeText: "", wantProp: "yes", propSame: "yes", prop: { name: "", addr: "", city: "" },
+    me: { name: "", role: "parent", addr: "", city: "", phone: "", email: "" }, children: [blankChild()],
+    op: { name: "", why: "abroad", country: "", reason: "" }, sameOther: "yes", otherSign: "no", gdStart: "signing", mnPowers: "all", mnPow: {}, mnDurable: "yes", mnGifts: "no", mnAcct: "req", travelType: "any", tFrom: "", tTo: "", trip: { dest: "", leave: "", ret: "", how: "", stay: "" }, signDate: "", signCounty: "", signState: "",
+    travelSame: "yes", ta: { name: "", rel: "", dob: "", id: "", addr: "", phone: "" }, end: "", endMN: "",
+    vehicles: [blankVehicle()], home: { landlord: "", rent: "", leaseEnd: "", wish: "" } };
+}
+let S = fresh();
+const KEY = "family-packet-v1";
+function persist() { try { if (S.remember) localStorage.setItem(KEY, JSON.stringify(S)); else localStorage.removeItem(KEY); } catch (e) {} }
+try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && o.v === 1) S = Object.assign(fresh(), o); } } catch (e) {}
+try { const l = localStorage.getItem(KEY + "-lang"); if (l === "en" || l === "es") L = l; else if (l) { const c = JSON.parse(localStorage.getItem(KEY + "-tr7-" + l) || "null"); if (c && c.tr) { TR[l] = c.tr; LNAME = c.name; L = l; } } } catch (e) {}
+async function setLang(code, name, adv) { const st = $("#langst"); st.textContent = ""; st.classList.remove("err");
+  if (code !== "es" && code !== "en" && !TR[code]) { let got = null;
+    try { got = JSON.parse(localStorage.getItem(KEY + "-tr7-" + code) || "null"); } catch (e) {}
+    if (got && got.tr) TR[code] = got.tr;
+    else { const sample = window.claude && window.claude.use ? await window.claude.use("sample") : null;
+      if (!sample) { st.textContent = "Automatic translation is not available in this view. / La traducción automática no está disponible en esta vista."; st.classList.add("err"); render(true); return; }
+      const keys = Object.keys(T), tr = {}; try {
+        for (let i = 0; i < keys.length; i += 45) { st.textContent = `${name}: ${Math.min(99, Math.round(100 * i / keys.length))}%`;
+          const chunk = {}; keys.slice(i, i + 45).forEach(k => chunk[k] = T[k][1]);
+          const out = await sample.json(`You are translating the interface of a free tool that helps immigrant parents prepare family emergency papers (powers of attorney for their children and property, and a travel consent) in case a parent is detained or deported. Translate every value of the JSON object below from English into ${name}. Use plain, warm, everyday words that a person with little schooling would understand. Keep every key exactly as it is. Leave these unchanged: North Dakota, Minnesota, PDF, VIN, LawHelpMN, Grand Forks, example names, example addresses, and the official names of forms. Reply with one JSON object only, with the same keys.\n\n` + JSON.stringify(chunk));
+          if (out && typeof out === "object") Object.keys(chunk).forEach(k => { if (typeof out[k] === "string" && out[k].trim()) tr[k] = out[k]; }); }
+      } catch (e) { st.textContent = "Could not translate. / No se pudo traducir."; st.classList.add("err"); render(true); return; }
+      TR[code] = tr; try { localStorage.setItem(KEY + "-tr7-" + code, JSON.stringify({ name, tr })); } catch (e) {} st.textContent = ""; } }
+  L = code; LNAME = name; try { localStorage.setItem(KEY + "-lang", L); } catch (e) {} if (adv && S.step === 0 && (S.i0 | 0) === 0) { S.i0 = 1; render(); } else render(true); }
+
+function safeEnd() { const d = new Date(); d.setMonth(d.getMonth() + 6); d.setDate(d.getDate() - 2); return d.toISOString().slice(0, 10); }
+function sync() {
+  const n = Math.min(12, Math.max(1, parseInt(S.kids, 10) || 1)); S.kids = String(n);
+  while (S.children.length < n) S.children.push(blankChild()); S.children.length = n;
+  const v = S.hasVehicle === "yes" ? Math.min(3, Math.max(1, parseInt(S.vcount, 10) || 1)) : 0;
+  while (S.vehicles.length < Math.max(v, 1)) S.vehicles.push(blankVehicle()); S.vehicles.length = Math.max(v, 1);
+  if (S.children.length > 1 && S.sameOther === "no" && S.op.why === "signs") S.op.why = "abroad";
+  if (S.trAns === true) S.trAns = "yes"; if (S.trAns === false) S.trAns = "no";
+  if (!S.signState) S.signState = S.state === "MN" ? "Minnesota" : "North Dakota";
+  if (!S.end) S.end = safeEnd();
+  if (!S.endMN) { const d = new Date(); d.setFullYear(d.getFullYear() + 1); d.setDate(d.getDate() - 2); S.endMN = d.toISOString().slice(0, 10); }
+}
+// One rule for every family: the home state decides the property form; the children's care form comes from the home state plus the caregiver's state when it differs.
+function careStates() { const out = [S.state]; if ((S.cg.state === "ND" || S.cg.state === "MN") && S.cg.state !== S.state) out.push(S.cg.state); return out; }
+function get(path) { return path.split(".").reduce((o, k) => (o == null ? o : o[k]), S); }
+function set(path, val) { const ks = path.split("."); const last = ks.pop(); ks.reduce((o, k) => o[k], S)[last] = val; }
+
+/* ---------- small builders ---------- */
+const id = p => "f-" + p.replace(/\./g, "-");
+const dot = x => /[?.!:]$/.test(x) ? x + " " : x + ". ";
+const sayBtn = () => `<button type="button" class="say" data-say="1">${esc(t("listen"))}</button>`;
+function txt(path, label, opt) { opt = opt || {}; const hint = opt.hint || guideFor(path);
+  return `<div class="q" id="q-${id(path)}" data-speech="${esc(dot(label) + hint)}"><div class="qh"><label for="${id(path)}">${esc(label)}</label>${sayBtn()}</div>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}<input type="${opt.type || "text"}" id="${id(path)}" data-k="${path}" value="${esc(get(path))}" autocomplete="off"${opt.attrs || ""}></div>`; }
+function radio(path, label, options, hint) { hint = hint || guideFor(path);
+  const speech = dot(label) + (hint ? hint + " " : "") + t("options") + ": " + options.map(o => o[1]).join("; ") + ".";
+  return `<div class="q" id="q-${id(path)}" data-speech="${esc(speech)}" role="group" aria-label="${esc(label)}"><div class="qh"><span class="lb">${esc(label)}</span>${sayBtn()}</div>${hint ? `<span class="hint">${esc(hint)}</span>` : ""}<div class="opts">${options.map(([v, lab]) =>
+    `<label><input type="radio" name="${id(path)}" id="${id(path)}-${v}" data-k="${path}" data-r="1" value="${v}"${get(path) === v ? " checked" : ""}>${esc(lab)}</label>`).join("")}</div></div>`; }
+const grp = (title, ...parts) => `<div class="grp" data-title="${esc(title)}">${parts.join("")}</div>`;
+const kidName = (c, i) => c.name || `${t("child")} ${i + 1}`;
+// Travel consents: one for everyone, unless children have different other parents AND one of those parents will sign.
+function consents() { const kids = S.children;
+  if (kids.length < 2 || S.sameOther === "yes") return [{ kids, others: [S.op.name].filter(Boolean), signs: S.op.why === "signs" }];
+  const out = [], rest = [];
+  kids.forEach(c => { const nm = (c.opName || "").trim(); if (S.otherSign === "yes" && c.opSigns === "yes" && nm) { const key = nm.toLowerCase(); let g = out.find(x => x.key === key); if (!g) out.push(g = { key, kids: [], others: [nm], signs: true }); g.kids.push(c); } else rest.push(c); });
+  if (rest.length) out.push({ kids: rest, others: [...new Set(rest.map(c => (c.opName || "").trim()).filter(Boolean))], signs: false });
+  return out; }
+const checks = (prefix, items) => `<div class="q" data-speech="${esc(items.map(i => i[1]).join("; "))}"><div class="opts col">${items.map(([k, lab]) => `<label><input type="checkbox" id="${id(prefix + "." + k)}" data-k="${prefix}.${k}"${get(prefix + "." + k) ? " checked" : ""}>${esc(lab)}</label>`).join("")}</div></div>`;
+const YN = () => [["yes", t("yes")], ["no", t("no")]];
+const YNS = () => [["yes", t("yes")], ["no", t("no")], ["notsure", t("notsure")]];
+
+/* ---------- steps ---------- */
+const STEPS = 7;
+function view() {
+  sync();
+  const s = S.step;
+  if (s === 0 && (S.i0 | 0) === 0) return `<h1>${esc(T.l_h[0])} · ${esc(T.l_h[1])}${L !== "es" && L !== "en" ? " · " + esc(t("l_h")) : ""}</h1>
+    <div class="langgrid">${LANGS.filter(x => x[0] !== "other").map(([c, n], i) => `<button type="button" class="langbtn${c === L ? " on" : ""}" data-setlang="${c}">${esc(n)}${i > 1 ? " ◦" : ""}</button>`).join("")}</div>
+    <p class="muted">${esc(t("l_wait"))}</p>
+    <div class="q"><label for="otherlang2">${esc(T.l_other[0])} · ${esc(T.l_other[1])}</label><div class="otherbox"><input type="text" id="otherlang2" autocomplete="off"><button type="button" class="btn ghost" id="b-otherlang2">OK</button></div></div>
+    <div class="actions"><span></span><button class="btn" id="b-next" type="button">${esc(t("next"))}</button></div>`;
+  if (s === 0 && S.i0 === 1) return `<h1>${esc(t("a_h"))}</h1><p class="muted">${esc(t("a_p"))}</p>
+    ${radio("autoRead", t("q_mode"), [["yes", t("m_read")], ["no", t("m_self")]])}
+    <div><button type="button" class="btn ghost" data-try="" id="b-tryv">${esc(t("a_try"))}</button></div>
+    <div id="voicelist" class="savebox"></div><div class="status" id="st-read" role="status"></div>
+    <div class="actions"><button class="btn ghost" id="b-back" type="button">${esc(t("back"))}</button><button class="btn" id="b-next" type="button">${esc(t("next"))}</button></div>`;
+  if (s === 0 && S.i0 === 2) { const sec = (h, ks) => `<h2>${esc(t(h))}</h2><ul class="plain">${ks.map(k => `<li>${esc(t(k))}</li>`).join("")}</ul>`;
+    return `<h1>${esc(t("k_h"))}</h1><div class="ack">${sec("k_share_h", (SEND_ANSWERS ? ["k_share1", "k_share1b"] : ["k_share1n"]).concat(["k_share2", "k_share3"], window.SITE ? ["k_share4"] : []))}${sec("k_not_h", ["k_not1", "k_not2", "k_not3"])}${sec("k_legal_h", ["k_legal1", "k_legal2", "k_legal3"])}${sec("k_how_h", ["k_how1", "k_how2", "k_how3", "k_how4"])}</div>
+    <div class="q ackbox" data-speech="${esc(t("k_agree"))}"><div class="opts"><label><input type="checkbox" id="f-ack" data-c="ack"${S.ack ? " checked" : ""}>${esc(t("k_agree"))}</label></div></div>
+    <div class="actions"><button class="btn ghost" id="b-back" type="button">${esc(t("back"))}</button><button class="btn" id="b-next" type="button"${S.ack ? "" : ' aria-disabled="true"'}>${esc(t("next"))}</button></div><div class="status" id="st0" role="status"></div>`; }
+  if (s === 0) return `<h1>${esc(t("s0_h"))}</h1><p>${esc(t("s0_p"))}</p><ul class="plain"><li>${esc(t("s0_li1"))}</li><li>${esc(t("s0_li2"))}</li><li>${esc(t("s0_li3"))}</li></ul>
+    <div class="q"><div class="opts"><label><input type="checkbox" id="f-remember" data-c="remember"${S.remember ? " checked" : ""}>${esc(t("remember"))}</label></div><span class="hint">${esc(t("remember_h"))}</span></div>
+    <div class="actions"><button class="btn ghost" id="b-back" type="button">${esc(t("back"))}</button><button class="btn" id="b-next" type="button">${esc(t("start"))}</button></div>
+    <div><button class="btn ghost" id="b-pick" type="button">${esc(t("resume"))}</button></div>
+    <div id="openbox" hidden class="savebox"><div class="q"><label for="open-pw">${esc(t("open_pw"))}</label><input type="password" id="open-pw" autocomplete="off"></div><div><button class="btn" id="b-open" type="button">${esc(t("openbtn"))}</button></div></div>
+    <div class="status" id="st0" role="status"></div>`;
+  const WHY = [["abroad", t("op_abroad")], ["dead", t("op_dead")], ["nocustody", t("op_nocustody")], ["other", t("op_other")]];
+  const whyExtra = () => (S.op.why === "abroad" ? txt("op.country", t("op_country")) : "") + (S.op.why === "other" ? txt("op.reason", t("op_reason")) : "");
+  if (s === 1) return `<h1>${esc(t("s1_h"))}</h1>
+    ${radio("state", t("q_state"), [["ND", "North Dakota"], ["MN", "Minnesota"]])}
+    ${grp(t("g_people"), txt("adults", t("q_adults"), { type: "number", attrs: ' min="1" max="20" inputmode="numeric"' }), txt("kids", t("q_kids"), { type: "number", attrs: ' min="1" max="12" inputmode="numeric" data-r="1"' }))}
+    ${radio("pets", t("q_pets"), YN())}${S.pets === "yes" ? txt("petsDetail", t("q_pets_d")) : ""}
+    ${radio("housing", t("q_housing"), [["rent", t("rent")], ["own", t("own")], ["other", t("other")]])}
+    ${radio("hasVehicle", t("q_vehicle"), YN())}${S.hasVehicle === "yes" ? radio("vcount", t("q_vcount"), [["1", "1"], ["2", "2"], ["3", "3"]]) : ""}`;
+  if (s === 2) return `<h1>${esc(t("s2_h"))}</h1><p class="muted">${esc(t("s2_p"))}</p>
+    ${grp(t("s2_h"), txt("cg.name", t("name")), txt("cg.rel", t("q_rel")))}
+    ${grp(t("g_cgaddr"), txt("cg.addr", t("addr")), txt("cg.city", t("city")), txt("cg.phone", t("phone"), { type: "tel" }))}
+    ${radio("cg.state", t("q_cgstate"), [["ND", "North Dakota"], ["MN", "Minnesota"], ["other", t("otherstate")]])}
+    ${careStates().includes("ND") ? radio("scope", t("q_scope"), [["all", t("sc_all")], ["spec", t("sc_spec")]], t("q_scope_h")) + (S.scope === "spec" ? txt("scopeText", t("sc_text")) : "") : ""}
+    ${radio("wantProp", t("q_prop"), YN(), t("q_prop_h"))}
+    ${S.wantProp === "yes" ? radio("propSame", t("q_propsame"), YN()) : ""}
+    ${S.wantProp === "yes" && S.propSame === "no" ? grp(t("prop_h"), txt("prop.name", t("name")), txt("prop.addr", t("addr")), txt("prop.city", t("city"))) : ""}
+    ${S.wantProp === "yes" && S.state === "ND" ? radio("gdStart", t("q_gdstart"), [["signing", t("gd_sign")], ["incap", t("gd_incap")]], t("q_gdstart_h")) : ""}
+    ${S.wantProp === "yes" && S.state === "MN" ? radio("mnPowers", t("q_mnpow"), [["all", t("mp_all")], ["some", t("mp_some")]], t("q_mnpow_h"))
+      + (S.mnPowers === "some" ? grp(t("g_mnpow"), checks("mnPow", "ABCDEFGHIJKLM".split("").map(k => [k, t("p" + k)]))) : "")
+      + radio("mnDurable", t("q_mndur"), YN()) + radio("mnGifts", t("q_mngift"), [["no", t("no")], ["yes", t("yes")]]) + radio("mnAcct", t("q_mnacct"), [["req", t("ac_req")], ["year", t("ac_year")]]) : ""}`;
+  if (s === 3) return `<h1>${esc(t("s3_h"))}</h1>
+    ${grp(t("you"), txt("me.name", t("name")), radio("me.role", t("q_role"), [["parent", t("parent")], ["guardian", t("guardian")]]))}
+    ${grp(t("g_myaddr"), txt("me.addr", t("addr")), txt("me.city", t("city")), txt("me.phone", t("phone"), { type: "tel" }), txt("me.email", t("email"), { type: "email" }))}
+    ${S.children.map((c, i) => grp(`${t("child")} ${i + 1}`, txt(`children.${i}.name`, t("name_legal")), txt(`children.${i}.dob`, t("dob"), { type: "date" }), txt(`children.${i}.pob`, t("pob")), txt(`children.${i}.passport`, t("passport")))).join("")}`;
+  if (s === 4) { const many = S.children.length > 1 && S.sameOther === "no";
+    return `<h1>${esc(t("s4_h"))}</h1>
+    ${S.children.length > 1 ? radio("sameOther", t("q_same"), YN()) : ""}
+    ${!many ? grp(t("g_op"), txt("op.name", t("op_name")), radio("op.why", t("q_op"), [["signs", t("op_signs")]].concat(WHY)), whyExtra())
+      : grp(t("g_ops"), ...S.children.map((c, i) => txt(`children.${i}.opName`, `${t("op_of")} ${kidName(c, i)}`, { hint: t("g_fullname") })))
+        + radio("otherSign", t("q_anysign"), YN(), t("q_anysign_h"))
+        + (S.otherSign === "yes" ? grp(t("g_opsign"), ...S.children.map((c, i) => radio(`children.${i}.opSigns`, `${t("signs_of")} ${kidName(c, i)}?`, YN()))) : "")
+        + (consents().some(g => !g.signs) ? grp(t("g_ops"), radio("op.why", t("q_opx"), WHY), whyExtra()) : "")}
+    ${radio("travelSame", t("q_travel"), [["yes", t("t_same")], ["no", t("t_other")]])}
+    ${S.travelSame === "no" ? grp(t("g_ta"), txt("ta.name", t("name")), txt("ta.rel", t("q_rel")), txt("ta.addr", t("addr") + ", " + t("city").toLowerCase()), txt("ta.phone", t("phone"), { type: "tel" })) : ""}
+    ${grp(t("g_taid"), txt("ta.dob", t("dob"), { type: "date", hint: t("ta_id_h") }), txt("ta.id", t("ta_id"), { hint: t("ta_id_h") }))}
+    ${radio("travelType", t("q_ttype"), [["any", t("tt_any")], ["one", t("tt_one")]], t("q_ttype_h"))}
+    ${S.travelType === "any" ? grp(t("g_tdates"), txt("tFrom", t("t_from"), { type: "date" }), txt("tTo", t("t_to"), { type: "date" }))
+      : grp(t("g_trip"), txt("trip.dest", t("tr_dest")), txt("trip.leave", t("tr_leave"), { type: "date" }), txt("trip.ret", t("tr_ret"), { type: "date" }), txt("trip.how", t("tr_how")), txt("trip.stay", t("tr_stay")))}
+    ${careStates().includes("ND") ? txt("end", t("q_end"), { type: "date", hint: t("q_end_h") }) : ""}${careStates().includes("MN") ? txt("endMN", t("q_endmn"), { type: "date", hint: t("q_endmn_h") }) : ""}
+    ${grp(t("g_sign"), txt("signCounty", t("sg_county"), { hint: t("sg_county_h") }), txt("signState", t("sg_state")))}`; }
+  if (s === 5) { const nv = S.hasVehicle === "yes" ? S.vehicles.length : 0; const rent = S.housing === "rent";
+    return `<h1>${esc(t("s5_h"))}</h1>
+    ${Array.from({ length: nv }, (_, i) => grp(`${t("vehicle")} ${i + 1}`, txt(`vehicles.${i}.desc`, t("v_desc")), txt(`vehicles.${i}.plate`, t("v_plate")), txt(`vehicles.${i}.vin`, t("v_vin")))
+      + grp(`${t("vehicle")} ${i + 1}: ${t("g_vpapers")}`, radio(`vehicles.${i}.title`, t("v_title"), YNS()), txt(`vehicles.${i}.names`, t("v_names")), radio(`vehicles.${i}.reg`, t("v_reg"), YNS()), radio(`vehicles.${i}.ins`, t("v_ins"), YNS()), txt(`vehicles.${i}.keys`, t("v_keys")))).join("")}
+    ${rent ? grp(t("g_home"), txt("home.landlord", t("landlord")), txt("home.rent", t("rentamt")), txt("home.leaseEnd", t("leaseend")), txt("home.wish", t("h_wish"))) : ""}`; }
+  const p = plan();
+  if ((S.rev | 0) < p.docs.length) { const d = p.docs[S.rev | 0], J = (...a) => a.filter(Boolean).join(", "), kids = S.children.map(c => J(c.name, fmtDate(c.dob))), ag = S.propSame === "yes" ? S.cg : S.prop;
+    const R = { sum: [[t("r_you"), J(S.me.name, S.me.addr, S.me.city, S.me.phone)], [t("x_children"), kids.join(" · ")], [t("x_cg"), J(S.cg.name, S.cg.rel, S.cg.phone)], [t("x_op"), S.children.length > 1 && S.sameOther === "no" ? S.children.map(c => c.opName).filter(Boolean).join(" · ") : S.op.name]]
+        .concat(S.hasVehicle === "yes" ? S.vehicles.map((v, i) => [`${t("x_vehicle")} ${i + 1}`, J(v.desc, v.plate, v.vin, v.names)]) : []).concat(S.housing === "rent" ? [[t("x_landlord"), S.home.landlord]] : []),
+      ndm: [[t("r_you"), J(S.me.name, t(S.me.role === "guardian" ? "guardian" : "parent"))], [t("x_addr"), J(S.me.addr, S.me.city)]].concat(S.children.map((c, i) => [`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))]))
+        .concat([[t("x_cg"), J(S.cg.name, S.cg.addr, S.cg.city)], [t("r_auth"), S.scope === "spec" ? S.scopeText : t("sc_all")], [t("r_until"), fmtDate(S.end)], [t("r_copies"), String(d.n)]]),
+      mnd: [[t("r_you"), S.me.name]].concat(S.children.map((c, i) => [`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))])).concat([[t("x_cg"), S.cg.name], [t("r_until"), fmtDate(S.endMN)], [t("r_copies"), String(d.n)]]),
+      ndp: [[t("r_you"), J(S.me.name, S.me.addr, S.me.city)], [t("x_prop"), J(ag.name, ag.addr, ag.city)], [t("r_start"), t(S.gdStart === "incap" ? "gd_incap" : "gd_sign")]],
+      mnp: [[t("r_you"), J(S.me.name, S.me.addr, S.me.city)], [t("x_prop"), J(ag.name, ag.addr, ag.city)], [t("r_powers"), S.mnPowers === "some" ? "ABCDEFGHIJKLM".split("").filter(k => S.mnPow[k]).map(k => t("p" + k)).join(" · ") : t("mp_all")]],
+      trav: consents().flatMap((g, i, all) => g.kids.map((c, j) => [`${all.length > 1 ? t("r_doc") + " " + (i + 1) + " · " : ""}${t("child")} ${j + 1}`, J(c.name, fmtDate(c.dob), c.pob, c.passport)]).concat([[t("x_op"), J(g.others.join("; "), g.signs ? t("op_signs") : t("op_" + (S.op.why === "signs" ? "abroad" : S.op.why)))]]))
+        .concat([[t("r_adult"), S.travelSame === "yes" ? J(S.cg.name, S.cg.rel) : J(S.ta.name, S.ta.rel)], [t("r_travel"), S.travelType === "one" ? J(S.trip.dest, fmtDate(S.trip.leave), fmtDate(S.trip.ret)) : J(t("tt_any"), fmtDate(S.tFrom), fmtDate(S.tTo || S.end))]]) }[d.type];
+    const ex = ["what", "why", "how"].map(x => [t("e_" + x), t(`e_${d.type}_${x}`)]);
+    return `<p class="eyebrow">${esc(t("r_h"))} · ${(S.rev | 0) + 1} ${esc(t("of"))} ${p.docs.length}</p><h1>${esc(d.title)}</h1><p class="muted">${esc(t("r_check"))}</p>
+      <div class="rv"><div class="rvleft"><h2>${esc(t("r_pages"))}</h2><p class="muted">${esc(t("r_zoom"))}</p><div id="pages" class="pages" data-type="${d.type}"><p class="muted">${esc(t("r_prep"))}</p></div><div class="rvdata"><h2>${esc(t("r_list"))}</h2><dl>${R.map(x => `<dt>${esc(x[0])}</dt><dd${x[1] ? "" : ' class="blank"'}>${esc(x[1] || t("r_blank"))}</dd>`).join("")}</dl></div></div>
+      <aside class="rvwhy" data-speech="${esc(ex.map(x => x[0] + ". " + x[1]).join(" "))}">${ex.map(x => `<h2>${esc(x[0])}</h2><p>${esc(x[1])}</p>`).join("")}</aside></div>
+      <div class="actions"><button class="btn ghost" id="b-fix" data-step="${d.fix}" type="button">${esc(t("r_fix"))}</button><button class="btn" id="b-revok" type="button">${esc(t("r_ok"))}</button></div>`; }
+  return `<h1>${esc(t("s6_h"))}</h1><p>${esc(t("s6_p"))}</p>
+    <div>${p.docs.map(d => `<div class="doc"><div class="n">${d.n}</div><div class="t">${esc(d.title)}${d.sig ? `<span class="seal">${esc(t("notary"))} × ${d.sig}</span>` : ""}</div><div class="d">${esc(d.desc)}</div></div>`).join("")}</div>
+    <p class="note"><strong>${esc(t("sigs"))}: ${p.sigs}</strong></p><p class="note">${esc(t("byhand"))}</p>
+    ${p.notes.map(n => `<p class="warn">${esc(n)}</p>`).join("")}
+    <h2>${esc(t("gather"))}</h2><ul class="plain">${(p.gather.length ? p.gather : [t("g_none")]).map(g => `<li>${esc(g)}</li>`).join("")}</ul>
+    <div class="actions"><button class="btn" id="b-dl" type="button">${esc(t("dl"))}</button></div><div class="status" id="st-dl" role="status"></div>`;
+}
+function plan() {
+  const cs = careStates(), k = S.children.length, copies = Math.ceil(k / 3), docs = [], notes = [], gather = [];
+  docs.push({ type: "sum", tk: "d_sum", fix: 1, n: 1, title: t("d_sum"), desc: t("d_sum_d"), sig: 0 });
+  cs.forEach(st => docs.push(st === "ND" ? { type: "ndm", tk: "d_minor", fix: 3, n: copies, title: t("d_minor"), desc: t("d_minor_d"), sig: copies } : { type: "mnd", tk: "d_mnd", fix: 3, n: k, title: t("d_mnd"), desc: t("d_mnd_d"), sig: k }));
+  if (S.wantProp === "yes") docs.push(S.state === "ND" ? { type: "ndp", tk: "d_gd", fix: 2, n: 1, title: t("d_gd"), desc: t("d_gd_d"), sig: 1 } : { type: "mnp", tk: "d_mnp", fix: 2, n: 1, title: t("d_mnp"), desc: t("d_mnp_d"), sig: 1 });
+  const tc = consents().length; docs.push({ type: "trav", tk: "d_travel", fix: 4, n: tc, title: t("d_travel"), desc: t("d_travel_d"), sig: tc });
+  if (cs.length > 1) notes.push(t("both_states")); if (S.cg.state === "other") notes.push(t("other_state"));
+  if (S.hasVehicle === "yes") S.vehicles.forEach(v => {
+    if (v.title !== "yes") gather.push(t("g_title")); if (v.reg !== "yes") gather.push(t("g_reg")); if (v.ins !== "yes") gather.push(t("g_ins")); });
+  if (S.hasVehicle === "yes" && S.vehicles.some(v => v.names && S.me.name && !v.names.toLowerCase().includes(S.me.name.toLowerCase().split(" ")[0]))) gather.push(t("g_titleother"));
+  return { docs, notes, gather: [...new Set(gather)], sigs: docs.reduce((a, d) => a + d.sig, 0), cs, copies };
+}
+
+/* ---------- render + events ---------- */
+const $ = q => document.querySelector(q);
+let pendingFile = null, eraseArmed = false, cheer = null;
+function blocks(step) { // one screen per question, or per small group of related questions
+  const keep = S.step; S.step = step; const tpl = document.createElement("template"); tpl.innerHTML = view(); S.step = keep;
+  const h1 = tpl.content.querySelector("h1"), intro = tpl.content.querySelector("h1 + p.muted");
+  return [...tpl.content.querySelectorAll(".grp, .q")].filter(e => e.matches(".grp") || !e.closest(".grp")).map(e =>
+    ({ html: e.outerHTML, ctx: e.matches(".grp") ? e.dataset.title : "", title: h1 ? h1.textContent : "", intro: intro ? intro.textContent : "" })); }
+function go(dir) { const before = S.step;
+  if (S.step === 0) { if (dir > 0) { if ((S.i0 | 0) < 3) S.i0 = (S.i0 | 0) + 1; else { S.step = 1; S.qi = 0; } } else if ((S.i0 | 0) > 0) S.i0--; }
+  else if (S.step === 6) { if (dir < 0) { if ((S.rev | 0) > 0) S.rev--; else { S.step = 5; while (S.step > 1 && !blocks(S.step).length) S.step--; S.qi = Math.max(0, blocks(S.step).length - 1); } } }
+  else { const n = blocks(S.step).length;
+    if (dir > 0 && S.qi < n - 1) S.qi++; else if (dir < 0 && S.qi > 0) S.qi--;
+    else { let st = S.step + dir; while (st >= 1 && st <= 5 && !blocks(st).length) st += dir; S.step = Math.max(0, Math.min(6, st));
+      S.qi = dir > 0 || S.step < 1 || S.step > 5 ? 0 : blocks(S.step).length - 1; if (S.step === 6) S.rev = 0; } }
+  if (dir > 0 && S.step > before && before >= 1) cheer = [t("ch_step"), t("ch" + before)];
+  persist(); render(); }
+function render(keepFocus) {
+  document.documentElement.lang = L;
+  $("#brand").textContent = t("brand"); $("#pilot").textContent = t("pilot");
+  document.documentElement.dir = RTL.includes(L) ? "rtl" : "ltr"; const custom = L.startsWith("x-");
+  $("#langsel").innerHTML = LANGS.map(([c, n]) => `<option value="${c}"${c === L || (custom && c === "other") ? " selected" : ""}>${esc(custom && c === "other" ? LNAME : n)}</option>`).join("");
+  $("#foot").textContent = t(SEND_ANSWERS ? "foot" : "foot_n") + (L !== "es" && L !== "en" ? " " + t("auto_tr") + " " + t("latin") : "");
+  const revN = plan().docs.length, counts = [1, 2, 3, 4, 5].map(n => blocks(n).length), total = counts.reduce((a, b) => a + b, 0) + revN;
+  const doneN = S.step === 0 ? 0 : S.step <= 5 ? counts.slice(0, S.step - 1).reduce((a, b) => a + b, 0) + (S.qi | 0) : total - revN + Math.min(revN, S.rev | 0), pc = S.step === 0 ? 0 : Math.round(100 * doneN / total);
+  $("#barfill").style.width = pc + "%"; $("#pct").textContent = S.step ? `${pc}% ${t("done_pct")}` : ""; $(".progwrap").hidden = S.step === 0;
+  $("#rail").innerHTML = Array.from({ length: STEPS - 1 }, (_, i) => { const st = i + 1, dn = st < S.step || (st === 6 && S.step === 6 && (S.rev | 0) >= revN); return `<span class="dot${dn ? " done" : st === S.step ? " now" : ""}">${dn ? "✓" : st}</span>`; }).join("");
+  const ch = $("#cheer"); if (cheer) { ch.innerHTML = `<strong>${esc(cheer[0])}</strong><span>${esc(cheer[1])}</span><img src="img/gnome.webp" alt="">` + Array.from({ length: 14 }, (_, i) => `<i style="--x:${(Math.random() * 2 - 1).toFixed(2)};--d:${(Math.random() * .25).toFixed(2)}s;--c:${i % 3}"></i>`).join(""); ch.hidden = false; ch.classList.remove("go"); void ch.offsetWidth; ch.classList.add("go"); cheer = null; } else if (!keepFocus) ch.hidden = true;
+  const act = keepFocus && document.activeElement && document.activeElement.id;
+  let h, rt = "";
+  if (S.step > 0 && S.step < 6) { const bl = blocks(S.step); S.qi = Math.min(Math.max(0, S.qi | 0), Math.max(0, bl.length - 1)); const q = bl[S.qi];
+    h = q ? `<p class="eyebrow">${esc(q.title)}</p>${S.qi === 0 && q.intro ? `<p class="muted" id="intro">${esc(q.intro)}</p>` : ""}${q.ctx ? `<h2 class="gt">${esc(q.ctx)}</h2>` : ""}<div class="single">${q.html}</div>` : `<p class="note">${esc(t("nothing5"))}</p>`;
+    h += `<div class="actions"><button class="btn ghost" id="b-back" type="button">${esc(t("back"))}</button><button class="btn" id="b-next" type="button">${esc(t("next"))}</button></div>`;
+    rt = `${t("step")} ${S.step} ${t("of")} ${STEPS - 2}` + (bl.length ? ` · ${S.qi + 1} ${t("of")} ${bl.length}` : ""); }
+  else { h = view(); if (S.step === 6) { const rv = (S.rev | 0) < plan().docs.length; h += `<div class="actions"><button class="btn ghost" id="b-back" type="button">${esc(t("back"))}</button>${rv ? "" : `<button class="btn ghost" id="b-again" type="button">${esc(t("r_again"))}</button>`}</div>`; rt = t(rv ? "r_h" : "s6_h"); } }
+  document.querySelector(".wrap").classList.toggle("wide", S.step === 6 && (S.rev | 0) < plan().docs.length);
+  $("#railtxt").textContent = rt;
+  const bar = S.step || S.i0 >= 2 ? `<div class="readbar"><button type="button" class="btn ghost" id="b-read">${esc(t("read"))}</button><button type="button" class="btn ghost" id="b-pause" hidden>${esc(t("pause"))}</button><label class="auto"><input type="checkbox" id="f-auto" data-c="auto"${S.autoRead === "yes" ? " checked" : ""}>${esc(t("auto"))}</label><span class="status" id="st-read" role="status"></span></div>` : "";
+  const gn = S.step === 0 || (S.step === 6 && (S.rev | 0) >= plan().docs.length) ? `<img class="gnome" src="img/gnome.webp" alt="" width="76" height="151">` : "";
+  $("#main").innerHTML = bar + gn + h;
+  stopReading();
+  if (act) { const el = document.getElementById(act); if (el) el.focus(); } else if (!keepFocus) window.scrollTo(0, 0);
+  eraseArmed = false; $("#savepanel").hidden = S.step === 0; $("#sv-sum").textContent = t("save_h"); $("#sv-p").textContent = t("save_p"); $("#sv-l").textContent = t("pw"); $("#b-save").textContent = t("savebtn"); $("#b-erase").textContent = t("erase");
+  if (!keepFocus && S.autoRead === "yes" && (S.step >= 1 || S.i0 >= 2)) readPage();
+  if (!keepFocus) { const m = $("#main"); m.style.animation = "none"; void m.offsetWidth; m.style.animation = ""; }
+  if ($("#pages")) showPages();
+  if (S.step === 0 && S.i0 === 1) showVoices();
+}
+document.addEventListener("input", e => { const el = e.target;
+  if (el.dataset.k && el.type === "checkbox") { set(el.dataset.k, el.checked); persist(); }
+  else if (el.dataset.k && el.type !== "radio") { set(el.dataset.k, el.value); persist(); } });
+document.addEventListener("change", e => { const el = e.target;
+  if (el.id === "langsel") { if (el.value === "other") { $("#otherbox").hidden = false; $("#otherlang").focus(); } else { $("#otherbox").hidden = true; setLang(el.value, (LANGS.find(x => x[0] === el.value) || [])[1] || el.value); } return; }
+  if (el.dataset.c === "remember") { S.remember = el.checked; persist(); return; }
+  if (el.dataset.c === "ack") { S.ack = el.checked; persist(); render(true); return; }
+  if (el.dataset.c === "auto") { S.autoRead = el.checked ? "yes" : "no"; persist(); if (el.checked) readPage(); else stopReading(); return; }
+  if (el.dataset.k === "voice" || el.dataset.k === "rate") { set(el.dataset.k, el.value); persist(); return; }
+  if (el.dataset.k && el.type === "radio") { set(el.dataset.k, el.value); persist(); render(true); }
+  else if (el.dataset.r) { persist(); render(true); }
+  if (el.id === "loadfile" && el.files[0]) { pendingFile = el.files[0]; $("#openbox").hidden = false; status("#st0", t("picked") + pendingFile.name); $("#open-pw").focus(); } });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches(".single input:not([type=radio])")) { e.preventDefault(); go(1); } });
+document.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "b-otherlang") { const n = $("#otherlang").value.trim(); if (n) { $("#otherbox").hidden = true; setLang("x-" + n.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30), n); } return; }
+  if (b.id === "b-read") { reading ? stopReading() : readPage(); return; }
+  if (b.dataset.say) { const q = b.closest(".q"); readLines([{ text: q.dataset.speech, id: q.id }]); return; }
+  if (b.dataset.setlang) { setLang(b.dataset.setlang, (LANGS.find(x => x[0] === b.dataset.setlang) || [])[1], true); return; }
+  if (b.id === "b-otherlang2") { const n = $("#otherlang2").value.trim(); if (n) setLang("x-" + n.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30), n, true); return; }
+  if (b.id === "b-pause") { togglePause(); return; }
+  if (b.id === "b-revok") { S.rev = (S.rev | 0) + 1; cheer = S.rev >= plan().docs.length ? [t("ch_step"), t("ch6")] : ["✓", t("ch_doc")]; persist(); render(); return; }
+  if (b.id === "b-again") { S.rev = 0; persist(); render(); return; }
+  if (b.id === "b-fix") { S.step = +b.dataset.step || 1; S.qi = 0; persist(); render(); return; }
+  if (b.id === "b-voices") { showVoices(); return; }
+  if (b.dataset.try != null) { readLines([{ text: t("v_sample") }], b.dataset.try); return; }
+  if (b.id === "b-next") { if (S.step === 0 && S.i0 === 2 && !S.ack) { status("#st0", t("k_need"), true); const a = $("#f-ack"); if (a) a.focus(); return; } go(1); }
+  else if (b.id === "b-back") go(-1);
+  else if (b.id === "b-pick") $("#loadfile").click();
+  else if (b.id === "b-open") openSaved();
+  else if (b.id === "b-save") saveProgress();
+  else if (b.id === "b-dl") download(b);
+  else if (b.id === "b-erase") { if (!eraseArmed) { eraseArmed = true; b.textContent = t("erase2"); return; }
+    try { localStorage.removeItem(KEY); } catch (x) {} S = fresh(); render(); status("#st0", t("erased")); } });
+function status(sel, msg, bad) { const el = $(sel); if (el) { el.textContent = msg; el.classList.toggle("err", !!bad); } }
+
+/* ---------- read aloud ---------- */
+let ttsP = null, reading = false, readRun = 0;
+function getTts() { if (!ttsP) ttsP = (window.claude && window.claude.use ? window.claude.use("tts") : Promise.resolve(null)).then(ns => {
+    if (ns) { try { ns.onLine(e => hilite(e.id)); } catch (x) {} } return ns; }).catch(() => null); return ttsP; }
+function hilite(qid) { document.querySelectorAll(".q.now").forEach(e => e.classList.remove("now")); const el = qid && document.getElementById(qid);
+  if (el) { el.classList.add("now"); el.scrollIntoView({ block: "center", behavior: "smooth" }); } }
+let paused = false;
+function setReading(on) { reading = on; paused = false; const b = $("#b-read"); if (b) b.textContent = t(on ? "stopread" : "read"); const pb = $("#b-pause"); if (pb) { pb.hidden = !on; pb.textContent = t("pause"); } if (!on) hilite(null); }
+function togglePause() { if (!reading) return; const want = !paused; getTts().then(ns => { try { if (ns) want ? ns.pause() : ns.resume(); else if (window.speechSynthesis) want ? speechSynthesis.pause() : speechSynthesis.resume(); } catch (x) {} });
+  paused = want; const pb = $("#b-pause"); if (pb) pb.textContent = t(want ? "resume_v" : "pause"); }
+function stopReading() { readRun++; if (reading) { getTts().then(ns => { try { ns && ns.stop(); } catch (x) {} }); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (x) {} } setReading(false); }
+function pageLines() { const out = []; const h = $("#main h1"); const intro = $("#main h1 + p"); const eb = $("#main .eyebrow"), i2 = $("#intro");
+  if (h) out.push({ text: h.textContent + ". " + (intro ? intro.textContent : "") });
+  const gt = $("#main .gt"); if (eb) out.push({ text: eb.textContent + ". " + (i2 ? i2.textContent + " " : "") + (gt ? gt.textContent + "." : "") });
+  document.querySelectorAll("#main .q[data-speech], #main .rv [data-speech], #main .ack h2, #main .doc, #main .warn, #main .note, #main ul.plain li").forEach(el => out.push({ text: el.dataset.speech || el.textContent, id: el.id || undefined }));
+  return out.filter(l => l.text && l.text.trim()); }
+async function showVoices() { const box = $("#voicelist"); const ns = await getTts();
+  if (!box) return; if (!ns) return;
+  let vs = [], ls = []; try { vs = await ns.voices(); } catch (x) {} try { ls = await ns.languages(); } catch (x) {}
+  const row = (v, lab) => `<div class="vrow"><label><input type="radio" name="f-voice" id="f-voice-${esc(v || "default")}" data-k="voice" value="${esc(v)}"${S.voice === v ? " checked" : ""}>${esc(lab)}</label><button type="button" class="say" data-try="${esc(v)}">${esc(t("v_try"))}</button></div>`;
+  box.innerHTML = row("", t("v_default")) + vs.map(v => row(String(v), String(v))).join("") + `<div class="q"><span class="lb">${esc(t("v_speed"))}</span><div class="opts">${[["0.85", t("v_slow")], ["1", t("v_norm")], ["1.2", t("v_fast")]].map(([v, lab]) => `<label><input type="radio" name="f-rate" id="f-rate-${v.replace(".", "")}" data-k="rate" value="${v}"${S.rate === v ? " checked" : ""}>${esc(lab)}</label>`).join("")}</div></div>`
+    + `<p class="muted"><strong>${esc(t("v_langs"))}:</strong> ${esc(ls.length ? ls.join(", ") : t("v_none"))}</p>`; }
+function readPage() { readLines(pageLines()); }
+async function readLines(lines, voice) { if (voice == null) voice = S.voice; stopReading(); const run = ++readRun; setReading(true); status("#st-read", "");
+  const ns = await getTts(); if (run !== readRun) return;
+  try {
+    if (ns) await ns.speak(lines.map(l => ({ text: l.text.slice(0, 1900), ...(L.startsWith("x-") || L === "kar" || L === "hmn" ? {} : { language: L }), ...(voice ? { voice } : {}), ...(+S.rate && S.rate !== "1" ? { rate: +S.rate } : {}), ...(l.id ? { id: l.id } : {}) })));
+    else if (window.speechSynthesis && window.SpeechSynthesisUtterance) await new Promise(res => { let n = lines.length;
+      lines.forEach(l => { const u = new SpeechSynthesisUtterance(l.text); u.lang = L === "es" ? "es-US" : L === "en" ? "en-US" : L; u.onstart = () => run === readRun && hilite(l.id); u.onend = u.onerror = () => { if (--n <= 0) res(); }; speechSynthesis.speak(u); }); });
+    else status("#st-read", t("read_un"), true);
+  } catch (e) { if (e && (e.code === "unavailable" || e.code === "not_granted")) status("#st-read", t("read_un"), true); }
+  if (run === readRun) setReading(false); }
+
+/* ---------- save file (password-locked, AES-GCM) ---------- */
+const b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function keyFrom(pw, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); }
+async function lock(obj, pw) { const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await keyFrom(pw, salt), new TextEncoder().encode(JSON.stringify(obj)));
+  return JSON.stringify({ app: "family-packet", v: 1, salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(ct)) }); }
+async function unlock(text, pw) { const f = JSON.parse(text);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(f.iv) }, await keyFrom(pw, unb64(f.salt)), unb64(f.data));
+  return JSON.parse(new TextDecoder().decode(pt)); }
+async function offer(filename, data, sel) {
+  const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null;
+  if (!dl) { window.__lastFile = { filename, data }; status(sel, t("dl_unavail"), true); return false; }
+  try { await dl.save({ filename, data }); return true; }
+  catch (e) { status(sel, e && e.code === "declined" ? t("dl_declined") : t("dl_unavail"), true); return false; } }
+async function saveProgress() { const pw = $("#save-pw").value;
+  if (pw.length < 8) return status("#st-save", t("pw_short"), true);
+  const text = await lock(S, pw); if (await offer("mi-paquete-guardado.json", text, "#st-save")) status("#st-save", t("saved")); }
+async function openSaved() { try { const o = await unlock(await pendingFile.text(), $("#open-pw").value);
+    if (!o || o.v !== 1) throw 0; const rem = S.remember; S = Object.assign(fresh(), o); S.remember = rem; persist(); render(); }
+  catch (e) { status("#st0", t("bad_pw"), true); } }
+
+/* ---------- PDF ---------- */
+const norm = s => String(s == null ? "" : s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
+const isLatin = s => !/[^\x20-\x7E¡-ÿ]/.test(s);
+const fmtDate = iso => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || ""); return m ? `${m[2]}/${m[3]}/${m[1]}` : (iso || ""); };
+const ynTxt = v => v === "yes" ? lab("yes") : v === "no" ? lab("no") : v === "notsure" ? lab("notsure") : "";
+const lab = k => { const e = T[k][1], p = t(k); return L === "en" || p === e ? e : p + " / " + e; };
+async function getForm(name) { const r = await fetch("forms/" + name); if (!r.ok) throw new Error(name + " " + r.status); return new Uint8Array(await r.arrayBuffer()); }
+let FONTS = null, IMGS = [], CTX = null; const CF = (size, bold) => `${bold ? "700 " : ""}${size * 4}px system-ui, "Noto Sans", "Segoe UI", sans-serif`;
+function wid(s, size, bold) { if (isLatin(s)) return (bold ? FONTS.b : FONTS.f).widthOfTextAtSize(s, size); CTX.font = CF(size, bold); return CTX.measureText(s).width / 4; }
+function draw(page, s, x, y, size, bold) { if (!s) return; if (isLatin(s)) { page.drawText(s, { x, y, size, font: bold ? FONTS.b : FONTS.f }); return; }
+  const c = document.createElement("canvas"), w = Math.ceil(wid(s, size, bold) * 4) + 8, h = Math.ceil(size * 6.4); c.width = w; c.height = h; const g = c.getContext("2d"); g.font = CF(size, bold); g.fillStyle = "#000"; g.fillText(s, 2, size * 4.6);
+  IMGS.push({ page, url: c.toDataURL("image/png"), x: x - .5, y: y - size * .45, w: w / 4, h: h / 4 }); }
+async function flush(out) { for (const i of IMGS) i.page.drawImage(await out.embedPng(i.url), { x: i.x, y: i.y, width: i.w, height: i.h }); IMGS = []; }
+function wrap(s, size, bold, width) { const out = []; let cur = "";
+  for (let w of norm(s).split(" ")) { while (wid(w, size, bold) > width) { let n = w.length; while (n > 1 && wid(w.slice(0, n), size, bold) > width) n--; if (cur) { out.push(cur); cur = ""; } out.push(w.slice(0, n)); w = w.slice(n); }
+    const tr = cur ? cur + " " + w : w; if (wid(tr, size, bold) > width && cur) { out.push(cur); cur = w; } else cur = tr; }
+  if (cur) out.push(cur); return out.length ? out : [""]; }
+class Writer { // plain pages we generate ourselves (never used on the official forms)
+  constructor(pdf, footer) { this.pdf = pdf; this.footer = footer; this.m = 54; this.add(); }
+  add() { this.p = this.pdf.addPage([612, 792]); this.y = 792 - this.m; if (this.footer) draw(this.p, norm(this.footer), this.m, 30, 8, false); }
+  room(h) { if (this.y - h < 54) this.add(); }
+  text(s, o) { o = o || {}; const size = o.size || 10.5, x = this.m + (o.indent || 0);
+    for (const ln of wrap(s, size, o.bold, 612 - this.m - x)) { this.room(size + 4); this.y -= size + 3; draw(this.p, ln, x, this.y, size, o.bold); }
+    this.y -= o.after == null ? 4 : o.after; }
+  field(label, value, o) { o = o || {}; const size = 10.5, x = this.m + (o.indent || 0), avail = 612 - this.m - x; let lb = norm(label) + (label ? ":" : ""), lx = x;
+    if (label && wid(lb, size) > avail * .55) { this.text(lb, { indent: o.indent || 0, after: -2 }); this.room(20); this.y -= 15; }
+    else { this.room(22); this.y -= 17; if (label) { draw(this.p, lb, x, this.y, size, false); lx = x + wid(lb, size) + 6; } }
+    this.p.drawLine({ start: { x: lx, y: this.y - 2 }, end: { x: 612 - this.m, y: this.y - 2 }, thickness: .7 });
+    let v = norm(value), vs = size; while (vs > 7.5 && wid(v, vs, true) > 612 - this.m - lx - 4) vs -= .5; while (v && wid(v, vs, true) > 612 - this.m - lx - 4) v = v.slice(0, -1);
+    if (v) draw(this.p, v, lx + 3, this.y + 1, vs, true); this.y -= 4; }
+  check(label, on, o) { o = o || {}; const x = this.m + (o.indent || 0), size = 10.5; this.room(18); this.y -= 15;
+    this.p.drawRectangle({ x, y: this.y - 1, width: 9, height: 9, borderWidth: .8, color: PDFLib.rgb(1, 1, 1), borderColor: PDFLib.rgb(0, 0, 0) });
+    if (on) { this.p.drawLine({ start: { x: x + 1.5, y: this.y + .5 }, end: { x: x + 7.5, y: this.y + 6.5 }, thickness: 1.2 }); this.p.drawLine({ start: { x: x + 1.5, y: this.y + 6.5 }, end: { x: x + 7.5, y: this.y + .5 }, thickness: 1.2 }); }
+    wrap(label, size, false, 612 - this.m - x - 16).forEach((ln, i) => { if (i) { this.room(14); this.y -= 13; } draw(this.p, ln, x + 15, this.y, size, false); }); this.y -= 3; }
+  para(k) { this.text(t(k)); if (L !== "en" && t(k) !== T[k][1]) this.text(T[k][1], { size: 9.5 }); }
+  gap(n) { this.y -= n; }
+}
+function put(page, s, x, y, max) { let v = norm(s), size = 10.5; if (!v) return;
+  while (size > 7 && wid(v, size) > max) size -= .5; while (v && wid(v, size) > max) v = v.slice(0, -1); draw(page, v, x, y, size, false); }
+// written answers in another language: shown with their English translation (never names, dates, addresses, or numbers)
+const EN = {};
+const b2 = v => { const k = norm(v); return k && EN[k] && EN[k].toLowerCase() !== k.toLowerCase() ? k + " / " + EN[k] : k; };
+function idPatterns() { // every name and address the family has typed, so they can be covered up inside free text
+  const names = [S.me.name, S.cg.name, S.prop.name, S.op.name, S.ta.name, S.home.landlord].concat(S.children.flatMap(c => [c.name, c.opName]), S.vehicles.map(v => v.names));
+  const whole = [S.me.addr, S.me.city, S.cg.addr, S.cg.city, S.prop.addr, S.prop.city, S.ta.addr, S.trip.stay, S.trip.dest].concat(S.children.map(c => c.pob));
+  const parts = new Set(); names.concat(whole).forEach(v => { v = norm(v); if (v.length >= 3) parts.add(v); });
+  names.forEach(v => norm(v).split(/[\s,;]+/).forEach(w => { if (w.length >= 3 && !/^\d+$/.test(w)) parts.add(w); }));
+  return [...parts].sort((x, y) => y.length - x.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")); }
+function maskText(v, pats) { const held = []; const hide = m => { held.push(m); return `[[${held.length}]]`; };
+  let out = v.replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, hide);
+  if (pats.length) out = out.replace(new RegExp("(?<![\\p{L}\\p{N}])(" + pats.join("|") + ")(?![\\p{L}\\p{N}])", "giu"), hide);
+  out = out.replace(/\d[\d\s().\-\/]{2,}\d|\d{3,}/g, hide); return { out, held }; }
+async function englishAnswers() { if (L === "en" || !SEND_ANSWERS) return;
+  const vals = [...new Set([S.cg.rel, S.ta.rel, S.petsDetail, S.scopeText, S.op.reason, S.op.country, S.home.rent, S.home.wish, S.trip.how].concat(S.vehicles.flatMap(v => [v.desc, v.keys])).map(norm).filter(v => v && !EN[v]))];
+  if (!vals.length) return; const pats = idPatterns(), masked = vals.map(v => maskText(v, pats)), send = masked.map((m, i) => i).filter(i => /\p{L}{2}/u.test(masked[i].out.replace(/\[\[\d+\]\]/g, "")));
+  if (!send.length) return; const sample = window.claude && window.claude.use ? await window.claude.use("sample") : null; if (!sample) return;
+  try { const out = await sample.json("Translate each string in this JSON array into plain English. Markers like [[1]] stand for private details that were removed: keep every marker exactly as it is, in a sensible place. If a string is already in English, return it unchanged. Reply with one JSON array of the same length and nothing else.\n\n" + JSON.stringify(send.map(i => masked[i].out)), { cache: false });
+    if (Array.isArray(out) && out.length === send.length) send.forEach((i, j) => { let tr = typeof out[j] === "string" ? out[j] : ""; const m = masked[i];
+      if (!tr.trim() || m.held.some((_, k) => !tr.includes(`[[${k + 1}]]`))) return; // a lost marker means we keep only what the family wrote
+      EN[vals[i]] = norm(tr.replace(/\[\[(\d+)\]\]/g, (_, n) => m.held[n - 1] || "")); }); } catch (e) {} }
+function plain(page) { try { page.node.delete(PDFLib.PDFName.of("Annots")); } catch (e) {} } // drop the empty fill-in boxes; the printed form itself is untouched
+function mark(page, x, y) { page.drawLine({ start: { x, y }, end: { x: x + 9, y: y + 9 }, thickness: 1.3 }); page.drawLine({ start: { x, y: y + 9 }, end: { x: x + 9, y }, thickness: 1.3 }); }
+
+async function buildPacket() {
+  const { PDFDocument, StandardFonts } = PDFLib; sync(); await englishAnswers();
+  const out = await PDFDocument.create(), f = await out.embedFont(StandardFonts.Helvetica), b = await out.embedFont(StandardFonts.HelveticaBold);
+  FONTS = { f, b }; IMGS = []; CTX = document.createElement("canvas").getContext("2d");
+  const p = plan(), ta = S.travelSame === "yes" ? { name: S.cg.name, rel: S.cg.rel, addr: [S.cg.addr, S.cg.city].filter(Boolean).join(", "), phone: S.cg.phone, dob: "", id: "" } : S.ta;
+  const agent = S.propSame === "yes" ? S.cg : S.prop;
+  ta.dob = S.ta.dob; ta.id = S.ta.id; const sd = "", sdm = null; // signing dates are written by hand in front of the notary
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  // 1. family information sheet (ours): the family's language first, English second
+  const J = (...a) => a.filter(Boolean).join(", ");
+  RANGES = [];
+  const explain = (type, tk) => { RANGES.push({ type, start: out.getPageCount() }); const e = new Writer(out, lab(tk)); e.text(t(tk), { bold: true, size: 15, after: 2 }); if (L !== "en" && t(tk) !== T[tk][1]) e.text(T[tk][1], { bold: true, size: 11.5, after: 4 });
+    ["what", "why", "how"].forEach(x => { e.gap(8); e.text(lab("e_" + x), { bold: true, size: 11.5, after: 0 }); e.para(`e_${type}_${x}`); }); };
+  explain("sum", "d_sum");
+  let w = new Writer(out, lab("x_fs_title"));
+  w.text(lab("x_fs_title"), { bold: true, size: 15, after: 2 }); w.text(lab("x_fs_sub"), { size: 9.5, after: 8 });
+  const sec = k => { w.gap(6); w.room(40); w.text(typeof k === "string" && T[k] ? lab(k) : k, { bold: true, size: 11.5, after: 0 }); };
+  sec("x_parent"); w.field(lab("x_name"), S.me.name); w.field(lab("x_addr"), J(S.me.addr, S.me.city)); w.field(lab("x_phone"), S.me.phone); w.field(lab("x_email"), S.me.email); w.field(lab("x_adults"), S.adults);
+  sec("x_children"); S.children.forEach((c, i) => w.field(`${i + 1}. ${lab("x_namedob")}`, [c.name, fmtDate(c.dob)].filter(Boolean).join("   ")));
+  sec("x_cg"); w.field(lab("x_name"), S.cg.name); w.field(lab("x_rel"), b2(S.cg.rel)); w.field(lab("x_addr"), J(S.cg.addr, S.cg.city)); w.field(lab("x_phone"), S.cg.phone);
+  if (S.wantProp === "yes") { sec("x_prop"); w.field(lab("x_name"), agent.name); w.field(lab("x_addr"), J(agent.addr, agent.city)); }
+  sec("x_op"); if (S.children.length > 1 && S.sameOther === "no") S.children.forEach((c, i) => w.field(`${i + 1}. ${c.name || ""}`, c.opName)); else w.field(lab("x_name"), S.op.name);
+  if (S.op.why === "abroad") w.field(lab("x_country"), b2(S.op.country));
+  if (S.pets === "yes") { sec("x_pets"); w.field(lab("x_petsd"), b2(S.petsDetail)); }
+  if (S.hasVehicle === "yes") S.vehicles.forEach((v, i) => { sec(`${lab("x_vehicle")} ${i + 1}`);
+    w.field(lab("x_vdesc"), b2(v.desc)); w.field(lab("x_plate"), v.plate); w.field("VIN", v.vin); w.field(lab("x_title"), ynTxt(v.title)); w.field(lab("x_tnames"), v.names);
+    w.field(lab("x_reg"), ynTxt(v.reg)); w.field(lab("x_ins"), ynTxt(v.ins)); w.field(lab("x_keys"), b2(v.keys)); });
+  sec("x_housing"); w.field(lab("x_rentown"), lab(S.housing === "rent" ? "rent" : S.housing === "own" ? "own" : "other"));
+  if (S.housing === "rent") { w.field(lab("x_landlord"), S.home.landlord); w.field(lab("x_rent"), b2(S.home.rent)); w.field(lab("x_lease"), S.home.leaseEnd); w.field(lab("x_wish"), b2(S.home.wish)); }
+  sec("x_before"); w.text(`${lab("sigs")}: ${p.sigs}`, { bold: true }); w.para("x_beforep");
+
+  // 2. official ND children's form (the court's one-page short form), with answers typed onto its blank lines
+  for (const st of p.cs) if (st === "ND") { explain("ndm", "d_minor"); const bytes = await getForm("nd-poa-minor.pdf");
+    for (let c = 0; c < p.copies; c++) { const src = await PDFDocument.load(bytes);
+      const [p1] = await out.copyPages(src, [5]); out.addPage(p1); plain(p1);
+      put(p1, S.me.name, 134, 704, 212); mark(p1, S.me.role === "guardian" ? 460 : 409, 702);
+      S.children.slice(c * 3, c * 3 + 3).forEach((k, i) => { const y = [670, 653, 636][i]; put(p1, k.name, 110, y, 217); put(p1, fmtDate(k.dob), 413, y, 86); });
+      put(p1, S.me.addr, 179, 614, 270); put(p1, S.me.city, 179, 597, 246);
+      put(p1, S.cg.name, 218, 534, 318); put(p1, S.cg.addr, 218, 517, 318); put(p1, S.cg.city, 218, 501, 318);
+      if (S.scope === "spec") { mark(p1, 109, 410); const st = norm(S.scopeText), ls = wrap(EN[st] && EN[st].toLowerCase() !== st.toLowerCase() ? `${EN[st]} (${st})` : st, 10.5, false, 424); put(p1, ls[0] || "", 110, 396, 426); put(p1, ls.slice(1).join(" "), 110, 379, 426); }
+      else mark(p1, 108, 452);
+      put(p1, sd, 143, 287, 220); put(p1, fmtDate(S.end), 274, 356, 190); put(p1, S.me.name, 303, 268, 234); put(p1, S.me.addr, 74, 228, 240); put(p1, S.me.city, 324, 228, 214); put(p1, S.me.phone, 74, 192, 240); put(p1, S.me.email, 324, 192, 214); } }
+  else { explain("mnd", "d_mnd"); const bytes = await getForm("mn-dopa.pdf"); // LawHelpMN's own form pages (Minnesota Legal Services Coalition, 2026), one per child
+    for (const k of S.children) { const src = await PDFDocument.load(bytes); const [p1, p2] = await out.copyPages(src, [3, 4]); out.addPage(p1); out.addPage(p2); plain(p1); plain(p2);
+      put(p1, S.me.name, 160, 607, 286); put(p1, k.name, 192, 580, 256); put(p1, fmtDate(k.dob), 212, 554, 136); put(p1, S.cg.name, 147, 514, 262); put(p1, k.name, 339, 485, 190);
+      if (S.endMN) { mark(p1, 90.5, 370); put(p1, fmtDate(S.endMN), 135, 374, 160); }
+      put(p1, S.signCounty, 137, 651, 132); put(p2, sd, 103, 629, 98); put(p2, S.me.name, 302, 587, 240); put(p2, k.name, 322, 326, 202); put(p2, S.cg.name, 308, 231, 236); } }
+
+  // 3. official ND General Durable Power of Attorney
+  if (S.state === "ND" && S.wantProp === "yes") { explain("ndp", "d_gd"); const src = await PDFDocument.load(await getForm("nd-gdpoa.pdf"));
+    const [p1, p2] = await out.copyPages(src, [5, 6]); out.addPage(p1); out.addPage(p2); plain(p1); plain(p2);
+    put(p1, S.me.name, 119, 689, 218); put(p1, [S.me.addr, S.me.city].filter(Boolean).join(", "), 74, 662, 460);
+    put(p1, agent.name, 186, 635, 222); put(p1, [agent.addr, agent.city].filter(Boolean).join(", "), 74, 608, 458);
+    if (S.gdStart === "incap") mark(p2, 92, 465); else { mark(p2, 93, 540); put(p2, sd, 423, 509, 112); put(p2, sd, 169, 600, 165); }
+    put(p2, sd, 143, 318, 184); put(p2, S.me.name, 74, 269, 358); put(p2, S.me.addr, 74, 248, 240); put(p2, S.me.city, 324, 248, 214); put(p2, S.me.phone, 74, 208, 240); put(p2, S.me.email, 324, 208, 214); }
+
+  // 3b. Minnesota Statutory Short Form Power of Attorney: the Attorney General's own five pages; only names and addresses are typed in
+  if (S.state === "MN" && S.wantProp === "yes") { explain("mnp", "d_mnp"); const src = await PDFDocument.load(await getForm("mn-poa.pdf")); const pages = await out.copyPages(src, src.getPageIndices()); pages.forEach(pg => out.addPage(pg));
+    put(pages[0], S.me.name, 196, 571, 228); put(pages[0], S.me.addr, 196, 558, 228); put(pages[0], S.me.city, 196, 545, 228);
+    put(pages[0], agent.name, 82, 406, 184); put(pages[0], agent.addr, 82, 393, 184); put(pages[0], agent.city, 82, 381, 184);
+    const PY = { A: 569, B: 404, C: 391, D: 379, E: 366, F: 354, G: 341, H: 328, I: 315, J: 303, K: 290, L: 278, M: 265, N: 252 }, x = (pg, px, py) => pg.drawText("X", { x: px, y: py + 2, size: 11, font: b });
+    if (S.mnPowers === "some") Object.keys(PY).forEach(k => { if (S.mnPow[k]) x(pages[1], 78, PY[k]); }); else x(pages[1], 78, PY.N);
+    x(pages[1], 78, S.mnDurable === "no" ? 113 : 151);
+    if (S.mnGifts === "yes") { x(pages[2], 114, 531); put(pages[2], agent.name, 176, 534, 196); } else x(pages[2], 114, 569);
+    if (S.mnAcct === "year") { x(pages[2], 114, 404); put(pages[2], "Annual", 298, 407, 220); } else x(pages[2], 114, 442);
+    if (sdm) { put(pages[2], String(+sdm[3]), 344, 318, 30); put(pages[2], MONTHS[+sdm[2] - 1], 400, 318, 78); put(pages[2], sdm[1].slice(2), 500, 318, 30); } }
+
+  // 4. travel consent (ours; no government form exists): the family's language first, English second; the English text controls
+  explain("trav", "d_travel");
+  for (const g of consents()) { w = new Writer(out, lab("c_title"));
+    w.text(t("c_title"), { bold: true, size: 13, after: 0 }); if (L !== "en" && t("c_title") !== T.c_title[1]) { w.text(T.c_title[1], { bold: true, size: 11, after: 2 }); w.text(lab("c_ctrl"), { size: 9, after: 4 }); }
+    w.field(lab("c_state"), S.signState); w.field(lab("c_county"), S.signCounty);
+    const h = (k, pre) => { w.gap(5); w.room(44); w.text((pre || "") + lab(k), { bold: true, after: 0 }); };
+    h("c_1"); g.kids.forEach((k, i) => { if (g.kids.length > 1) { w.room(84); w.text(`${lab("c_child")} ${i + 1}`, { after: 0 }); } w.field(lab("c_full"), k.name); w.field(lab("c_dob"), fmtDate(k.dob)); w.field(lab("c_pob"), k.pob); w.field(lab("c_pass"), k.passport); });
+    h("c_2"); w.text(lab("c_signer"), { after: 0 }); w.field(lab("x_name"), S.me.name); w.field(lab("x_addr"), J(S.me.addr, S.me.city)); w.field(lab("c_tel"), S.me.phone);
+    w.field(lab("c_other"), g.others.join("; "));
+    if (g.signs) w.para("c_also");
+    else { w.text(lab("c_why"), { after: 0 });
+      w.check(lab("c_w1"), S.op.why === "abroad"); w.field(lab("c_w1c"), S.op.why === "abroad" ? b2(S.op.country) : "", { indent: 15 });
+      w.check(lab("c_w2"), S.op.why === "dead"); w.check(lab("c_w3"), S.op.why === "nocustody");
+      w.check(lab("c_w4"), S.op.why === "other"); w.field(lab("c_w4r"), S.op.why === "other" ? b2(S.op.reason) : "", { indent: 15 }); }
+    h("c_3"); w.field(lab("c_full"), ta.name); w.field(lab("c_rel"), b2(ta.rel)); w.field(lab("c_dob"), fmtDate(ta.dob)); w.field(lab("c_id"), ta.id); w.field(lab("x_addr"), ta.addr); w.field(lab("c_tel"), ta.phone);
+    const one = S.travelType === "one", tv = [S.trip.dest, fmtDate(S.trip.leave), fmtDate(S.trip.ret), b2(S.trip.how), S.trip.stay];
+    h("c_4"); w.check(lab("c_one"), one); ["c_dest", "c_leave", "c_ret", "c_how", "c_stay"].forEach((k, i) => w.field(lab(k), one ? tv[i] : "", { indent: 15 }));
+    w.check(lab("c_any"), !one); w.field(lab("c_from"), one ? "" : fmtDate(S.tFrom), { indent: 15 }); w.field(lab("c_to"), one ? "" : fmtDate(S.tTo || S.end), { indent: 15 });
+    h("c_5"); w.para("c_5p"); h("c_6"); w.para("c_6p");
+    w.room(170); h("c_A", "A. "); w.para("c_Ap"); w.field(lab("c_date"), ""); w.field(lab("c_sig"), ""); w.field(lab("c_print"), S.me.name);
+    if (g.signs) { w.room(150); h("c_B", "B. "); w.para("c_Bp"); w.field(lab("c_date"), ""); w.field(lab("c_sig"), ""); w.field(lab("c_print"), g.others[0] || ""); }
+    w.room(150); h("c_N", g.signs ? "C. " : "B. "); w.para("c_Np"); w.field(lab("c_date"), ""); w.field(lab("c_Nn"), ""); w.field(lab("c_Ns"), ""); w.field(lab("c_Ne"), ""); }
+  await flush(out);
+  out.setTitle("Family Preparedness Packet"); RANGES.forEach((x, i) => x.end = i + 1 < RANGES.length ? RANGES[i + 1].start : out.getPageCount());
+  return out.save();
+}
+let RANGES = [], PREV = { key: "", p: null, doc: null, ranges: [] }, pageRun = 0;
+const stateKey = () => JSON.stringify(Object.assign({}, S, { step: 0, qi: 0, rev: 0, remember: 0, autoRead: 0, voice: 0, rate: 0 })) + L;
+let BUILDQ = Promise.resolve();
+function packetBytes() { const key = stateKey(); if (PREV.key !== key || !PREV.p) { const me = PREV = { key, doc: null, ranges: [], p: null };
+    me.p = BUILDQ = BUILDQ.catch(() => {}).then(() => buildPacket()).then(b => { me.ranges = RANGES.slice(); return b; }); me.p.catch(() => { if (PREV === me) PREV.key = ""; }); }
+  return PREV.p; }
+async function showPages() { const box = $("#pages"); if (!box) return; const run = ++pageRun, type = box.dataset.type;
+  try { if (!window.pdfjsLib) throw new Error("viewer"); const bytes = await packetBytes(), pk = PREV; if (run !== pageRun) return;
+    if (!pk.doc) pk.doc = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise; if (run !== pageRun) return;
+    const rg = pk.ranges.find(x => x.type === type); if (!rg) throw new Error("range"); const frag = document.createDocumentFragment();
+    for (let n = rg.start + 2; n <= rg.end; n++) { const pg = await pk.doc.getPage(n), vp = pg.getViewport({ scale: 1.7 }), c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+      await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; if (run !== pageRun) return; frag.appendChild(c); }
+    const now = $("#pages"); if (now && now.dataset.type === type) { now.textContent = ""; now.appendChild(frag); }
+  } catch (e) { const now = $("#pages"); if (now && run === pageRun) { now.textContent = ""; const p = document.createElement("p"); p.className = "muted"; p.textContent = t("r_nopages"); now.appendChild(p); } } }
+document.addEventListener("click", e => { if (e.target.tagName === "CANVAS" && e.target.closest(".pages")) e.target.closest(".pages").classList.toggle("zoom"); });
+async function download(btn) { btn.disabled = true; status("#st-dl", t("building"));
+  try { const bytes = await packetBytes(); window.__lastPdf = bytes;
+    if (await offer("Paquete familiar - Family packet.pdf", new Blob([bytes], { type: "application/pdf" }), "#st-dl")) status("#st-dl", t("built")); }
+  catch (e) { status("#st-dl", t("err") + (e && e.message ? e.message : e), true); }
+  btn.disabled = false; }
+
+render();
+</script>
+
+</body>
+</html>
