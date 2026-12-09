@@ -35,6 +35,7 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 .brand { font-family: var(--display); font-weight: 700; font-size: 1.15rem; }
 .pilot { font-size: .8rem; color: var(--muted); }
 .lang select { width: auto; min-height: 42px; padding: 6px 12px; border-radius: 999px; max-width: 60vw; }
+.showpw { display: inline-flex; align-items: center; gap: 8px; font-size: .95rem; cursor: pointer; } .showpw input { width: 18px; height: 18px; accent-color: var(--accent); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .otherbox { display: flex; gap: 8px; } .otherbox input { flex: 1; min-width: 0; }
 .lang button { font: inherit; font-size: .9rem; padding: 6px 14px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
@@ -200,7 +201,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, textarea:focus-
   <div class="progwrap"><div class="prog"><div class="bar"><i id="barfill"></i></div><span id="pct"></span></div><div class="rail" id="rail"></div><div class="railtxt" id="railtxt"></div></div>
   <div id="cheer" class="cheer" hidden role="status"></div>
   <main id="main"></main>
-  <details id="savepanel" class="savepanel" hidden><summary id="sv-sum"></summary><div class="savebox"><p class="muted" id="sv-p"></p><div class="q"><label for="save-pw" id="sv-l"></label><input type="password" id="save-pw" autocomplete="new-password"></div>
+  <details id="savepanel" class="savepanel" hidden><summary id="sv-sum"></summary><div class="savebox"><p class="muted" id="sv-p"></p><div class="q"><label for="save-pw" id="sv-l"></label><input type="password" id="save-pw" autocomplete="new-password"></div><div class="q"><label for="save-pw2" id="sv-l2"></label><input type="password" id="save-pw2" autocomplete="new-password"></div><label class="showpw"><input type="checkbox" data-showpw="save-pw save-pw2"><span id="sv-show"></span></label>
     <div class="actions"><button class="btn ghost" id="b-save" type="button"></button><button class="btn danger" id="b-erase" type="button"></button></div><div class="status" id="st-save" role="status"></div></div></details>
   <footer id="foot"></footer>
 </div>
@@ -332,7 +333,7 @@ const T = {
   save_p: ["Descarga un archivo pequeño protegido con una contraseña que usted elige. Para continuar, vuelva aquí y ábralo con esa contraseña. Si pierde el archivo o la contraseña, nadie puede recuperarlo.", "This downloads a small file locked with a password you choose. To continue, come back here and open it with that password. If you lose the file or the password, no one can recover it."],
   savebtn: ["Guardar mi avance", "Save my progress"],
   pw_short: ["La contraseña debe tener al menos 8 caracteres.", "The password must be at least 8 characters."], saved: ["Archivo guardado.", "File saved."],
-  open_pw: ["Contraseña del archivo guardado", "Password for the saved file"], openbtn: ["Abrir", "Open"], bad_pw: ["No se pudo abrir. Revise la contraseña y el archivo.", "Could not open it. Check the password and the file."],
+  open_pw: ["Contraseña del archivo guardado", "Password for the saved file"], openbtn: ["Abrir", "Open"], bad_pw: ["Esa contraseña no es la correcta para este archivo. Toque «Intentar de nuevo» y escríbala otra vez. Fíjese en las mayúsculas y minúsculas.", "That is the wrong password for this file. Tap “Try again” and type it once more. Check capital and small letters."], bad_file: ["Este no es un archivo guardado por esta herramienta. Elija el archivo que descargó al guardar su avance; su nombre empieza con «Earth Dwellers».", "This is not a file saved by this tool. Choose the file you downloaded when you saved your progress; its name starts with “Earth Dwellers.”"], retry: ["Intentar de nuevo", "Try again"], showpw: ["Mostrar la contraseña", "Show the password"], pw2: ["Escriba la contraseña otra vez", "Type the password again"], pw_nomatch: ["Las dos contraseñas no son iguales. Escríbalas otra vez.", "The two passwords do not match. Type them again."], fname: ["Paquete Familiar", "Family Packet"],
   pick: ["Elegir mi archivo guardado", "Choose my saved file"], picked: ["Archivo elegido: ", "File chosen: "],
   erase: ["Borrar todo de este dispositivo", "Erase everything from this device"], erase2: ["Toque otra vez para borrar", "Tap again to erase"], erased: ["Borrado.", "Erased."],
   edit: ["Cambiar mis respuestas", "Change my answers"],
@@ -589,7 +590,7 @@ function view() {
     <div class="startopts"><button type="button" class="langbtn" id="b-new">${esc(t("w_new"))}</button>${REM ? `<p class="muted">${esc(t("w_new_h"))}</p>` : ""}
     ${REM ? `<button type="button" class="langbtn" id="b-rem">${esc(t("w_rem"))}</button><p class="muted">${esc(t("w_rem_h"))}</p>` : ""}
     <button type="button" class="langbtn" id="b-pick">${esc(t("w_file"))}</button><p class="muted">${esc(t("w_file_h"))}</p></div>
-    <div id="openbox" hidden class="savebox"><div class="q"><label for="open-pw">${esc(t("open_pw"))}</label><input type="password" id="open-pw" autocomplete="off"></div><div><button class="btn" id="b-open" type="button">${esc(t("openbtn"))}</button></div></div>
+    <div id="openbox" hidden class="savebox"><div class="q"><label for="open-pw">${esc(t("open_pw"))}</label><input type="password" id="open-pw" autocomplete="off"></div><label class="showpw"><input type="checkbox" data-showpw="open-pw"><span>${esc(t("showpw"))}</span></label><div class="actions" style="justify-content:flex-start"><button class="btn" id="b-open" type="button">${esc(t("openbtn"))}</button><button class="btn ghost" id="b-retry" type="button" hidden>${esc(t("retry"))}</button></div></div>
     <div class="status" id="st0" role="status"></div>
     <div class="actions"><button class="btn ghost" id="b-back" type="button">${esc(t("back"))}</button><span></span></div>`;
   if (s === 0 && S.i0 === 2) return `<h1>${esc(t("a_h"))}</h1><p class="muted">${esc(t("a_p"))}</p>
@@ -728,7 +729,7 @@ function render(keepFocus) {
   $("#main").innerHTML = bar + gn + h;
   stopReading();
   if (act) { const el = document.getElementById(act); if (el) el.focus(); } else if (!keepFocus) window.scrollTo(0, 0);
-  eraseArmed = false; $("#savepanel").hidden = S.step === 0; $("#sv-sum").textContent = t("save_h"); $("#sv-p").textContent = t("save_p"); $("#sv-l").textContent = t("pw"); $("#b-save").textContent = t("savebtn"); $("#b-erase").textContent = t("erase");
+  eraseArmed = false; $("#savepanel").hidden = S.step === 0; $("#sv-sum").textContent = t("save_h"); $("#sv-p").textContent = t("save_p"); $("#sv-l").textContent = t("pw"); $("#sv-l2").textContent = t("pw2"); $("#sv-show").textContent = t("showpw"); $("#b-save").textContent = t("savebtn"); $("#b-erase").textContent = t("erase");
   if (!keepFocus && S.autoRead === "yes" && (S.step >= 1 || S.i0 >= 3)) readPage();
   if (!keepFocus) { const m = $("#main"); m.style.animation = "none"; void m.offsetWidth; m.style.animation = ""; }
   if ($("#pages")) showPages();
@@ -738,6 +739,7 @@ document.addEventListener("input", e => { const el = e.target;
   if (el.dataset.k && el.type === "checkbox") { set(el.dataset.k, el.checked); persist(); }
   else if (el.dataset.k && el.type !== "radio") { set(el.dataset.k, el.value); persist(); } });
 document.addEventListener("change", e => { const el = e.target;
+  if (el.dataset && el.dataset.showpw) { el.dataset.showpw.split(" ").forEach(id => { const i = document.getElementById(id); if (i) i.type = el.checked ? "text" : "password"; }); return; }
   if (el.id === "langsel") { if (el.value === "other") { $("#otherbox").hidden = false; $("#otherlang").focus(); } else { $("#otherbox").hidden = true; setLang(el.value, (LANGS.find(x => x[0] === el.value) || [])[1] || el.value); } return; }
   if (el.dataset.c === "remember") { S.remember = el.checked; persist(); return; }
   if (el.dataset.c === "ack") { S.ack = el.checked; persist(); render(true); return; }
@@ -765,6 +767,7 @@ document.addEventListener("click", e => { const b = e.target.closest("button"); 
   else if (b.id === "b-rem") { if (REM) { S = REM; REM = null; if (S.step === 0) S.i0 = 2; render(); } }
   else if (b.id === "b-pick") $("#loadfile").click();
   else if (b.id === "b-open") openSaved();
+  else if (b.id === "b-retry") { const i = $("#open-pw"); i.value = ""; b.hidden = true; status("#st0", ""); i.focus(); }
   else if (b.id === "b-save") saveProgress();
   else if (b.id === "b-dl") download(b);
   else if (b.id === "b-erase") { if (!eraseArmed) { eraseArmed = true; b.textContent = t("erase2"); return; }
@@ -822,10 +825,15 @@ async function offer(filename, data, sel) {
   catch (e) { status(sel, e && e.code === "declined" ? t("dl_declined") : t("dl_unavail"), true); return false; } }
 async function saveProgress() { const pw = $("#save-pw").value;
   if (pw.length < 8) return status("#st-save", t("pw_short"), true);
-  const text = await lock(S, pw); if (await offer("mi-paquete-guardado.json", text, "#st-save")) status("#st-save", t("saved")); }
-async function openSaved() { try { const o = await unlock(await pendingFile.text(), $("#open-pw").value);
+  if (pw !== $("#save-pw2").value) { status("#st-save", t("pw_nomatch"), true); $("#save-pw2").focus(); return; }
+  const first = norm(S.me.name).split(" ")[0] || "";
+  const name = ("Earth Dwellers " + t("fname") + (first ? " - " + first : "")).replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) + ".json";
+  const text = await lock(S, pw); if (await offer(name, text, "#st-save")) status("#st-save", t("saved")); }
+async function openSaved() { let f = null; try { f = JSON.parse(await pendingFile.text()); } catch (e) {}
+  if (!f || f.app !== "family-packet" || !f.data) { status("#st0", t("bad_file"), true); return; }
+  try { const o = await unlock(JSON.stringify(f), $("#open-pw").value);
     if (!o || o.v !== 1) throw 0; const rem = S.remember; S = Object.assign(fresh(), o); S.remember = rem; REM = null; if (S.step === 0) S.i0 = 2; persist(); render(); }
-  catch (e) { status("#st0", t("bad_pw"), true); } }
+  catch (e) { status("#st0", t("bad_pw"), true); const r = $("#b-retry"); if (r) { r.hidden = false; r.focus(); } } }
 
 /* ---------- PDF ---------- */
 const norm = s => String(s == null ? "" : s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
