@@ -253,7 +253,7 @@ const T = {
   s0_d6: ["El nombre completo del otro padre o madre de sus hijos y el país donde vive.", "The full name of your children's other parent and the country where they live."],
   s0_d7: ["Si tiene vehículo: el título, la tarjeta de registro y la tarjeta del seguro (año, marca, modelo, placa, número VIN y los nombres que aparecen en el título).", "If you have a vehicle: the title, the registration card, and the insurance card (year, make, model, license plate, VIN number, and the names on the title)."],
   s0_d8: ["Si renta su vivienda: el contrato de renta (nombre y teléfono del dueño o administrador, renta mensual y fecha en que termina el contrato).", "If you rent your home: the lease (the landlord's or manager's name and phone, the monthly rent, and the date the lease ends)."],
-  s0_d9: ["Si otro adulto viajaría con sus hijos: su nombre completo, fecha de nacimiento, dirección, teléfono y número de pasaporte o identificación.", "If another adult would travel with your children: their full name, date of birth, address, phone number, and passport or ID number."],
+  s0_d9: ["Si otro adulto viajaría con sus hijos: su nombre completo, fecha de nacimiento, dirección y teléfono.", "If another adult would travel with your children: their full name, date of birth, address, and phone number."],
   s0_p: ["Responda unas preguntas y esta herramienta arma su paquete: los formularios oficiales ya llenos con su información, listos para imprimir y firmar ante un notario.", "Answer a few questions and this tool builds your packet: the official forms already filled in with your information, ready to print and sign before a notary."],
   s0_li1: ["Toma de 15 a 20 minutos. Puede guardar y terminar después.", "It takes 15 to 20 minutes. You can save and finish later."],
   s0_li2: ["No se firma nada aquí. Las firmas se hacen en papel, frente al notario.", "Nothing is signed here. Signatures happen on paper, in front of the notary."],
@@ -511,7 +511,7 @@ const T = {
   q_ttype_h: ["Cualquier viaje cubre viajes entre estados y fuera del país por hasta seis meses.", "Any travel covers trips between states and abroad for up to six months."],
   g_tdates: ["Fechas del permiso de viaje", "Dates for the travel consent"], t_from: ["Desde", "From"], t_to: ["Hasta (seis meses como máximo)", "To (six months at most)"],
   g_trip: ["El viaje", "The trip"], tr_dest: ["Destino (ciudad, estado, país)", "Destination (city, state, country)"], tr_leave: ["Fecha de salida", "Leaving on"], tr_ret: ["Fecha de regreso", "Returning on"], tr_how: ["Aerolínea, vuelo u otro transporte", "Airline, flight, or other transportation"], tr_stay: ["Dirección donde se quedarán", "Address where they will stay"],
-  g_taid: ["Identificación del adulto que viajaría", "ID of the adult who would travel"], ta_id: ["Pasaporte o identificación: número y país", "Passport or ID: number and country"], ta_id_h: ["Si no lo sabe, déjelo en blanco y esa línea quedará vacía.", "If you do not know it, leave it blank and that line stays empty."],
+  ta_dob: ["Fecha de nacimiento del adulto que viajaría", "Date of birth of the adult who would travel"], ta_id: ["Pasaporte o identificación: número y país", "Passport or ID: number and country"], ta_id_h: ["Si no lo sabe, déjelo en blanco y esa línea quedará vacía.", "If you do not know it, leave it blank and that line stays empty."],
   g_sign: ["Dónde va a firmar", "Where you will sign"], sg_date: ["¿Qué día va a firmar ante el notario?", "What day will you sign before the notary?"],
   sg_date_h: ["Esta fecha se escribe en todos los formularios. Si cambia el día, cambie la fecha aquí y descargue el paquete otra vez.", "This date is typed on every form. If the day changes, change the date here and download the packet again."],
   sg_county: ["Condado donde va a firmar", "County where you will sign"], sg_county_h: ["Por ejemplo: Grand Forks o Polk.", "For example: Grand Forks or Polk."], sg_state: ["Estado donde va a firmar", "State where you will sign"],
@@ -704,7 +704,7 @@ function view() {
         + (consents().some(g => !g.signs) ? grp(t("g_ops"), radio("op.why", t("q_opx"), WHY), whyExtra()) : "")}
     ${radio("travelSame", t("q_travel"), [["yes", t("t_same")], ["no", t("t_other")]])}
     ${S.travelSame === "no" ? grp(t("g_ta"), txt("ta.name", t("name")), txt("ta.rel", t("q_rel")), txt("ta.addr", t("addr") + ", " + t("city").toLowerCase()), txt("ta.phone", t("phone"), { type: "tel" })) : ""}
-    ${grp(t("g_taid"), txt("ta.dob", t("dob"), { type: "date", hint: t("ta_id_h") }), txt("ta.id", t("ta_id"), { hint: t("ta_id_h") }))}
+    ${txt("ta.dob", t("ta_dob"), { type: "date", hint: t("ta_id_h") })}
     ${radio("travelType", t("q_ttype"), [["any", t("tt_any")], ["one", t("tt_one")]], t("q_ttype_h"))}
     ${S.travelType === "any" ? grp(t("g_tdates"), txt("tFrom", t("t_from"), { type: "date" }), txt("tTo", t("t_to"), { type: "date" }))
       : grp(t("g_trip"), txt("trip.dest", t("tr_dest")), txt("trip.leave", t("tr_leave"), { type: "date" }), txt("trip.ret", t("tr_ret"), { type: "date" }), txt("trip.how", t("tr_how")), txt("trip.stay", t("tr_stay")))}
@@ -1069,7 +1069,7 @@ async function buildPacket() {
       w.check(lab("c_w1"), S.op.why === "abroad"); w.field(lab("c_w1c"), S.op.why === "abroad" ? b2(S.op.country) : "", { indent: 15 });
       w.check(lab("c_w2"), S.op.why === "dead"); w.check(lab("c_w3"), S.op.why === "nocustody");
       w.check(lab("c_w4"), S.op.why === "other"); w.field(lab("c_w4r"), S.op.why === "other" ? b2(S.op.reason) : "", { indent: 15 }); }
-    h("c_3"); w.field(lab("c_full"), ta.name); w.field(lab("c_rel"), b2(ta.rel)); w.field(lab("c_dob"), fmtDate(ta.dob)); w.field(lab("c_id"), ta.id); w.field(lab("x_addr"), ta.addr); w.field(lab("c_tel"), ta.phone);
+    h("c_3"); w.field(lab("c_full"), ta.name); w.field(lab("c_rel"), b2(ta.rel)); w.field(lab("c_dob"), fmtDate(ta.dob)); w.field(lab("x_addr"), ta.addr); w.field(lab("c_tel"), ta.phone);
     const one = S.travelType === "one", tv = [S.trip.dest, fmtDate(S.trip.leave), fmtDate(S.trip.ret), b2(S.trip.how), S.trip.stay];
     h("c_4"); w.check(lab("c_one"), one); ["c_dest", "c_leave", "c_ret", "c_how", "c_stay"].forEach((k, i) => w.field(lab(k), one ? tv[i] : "", { indent: 15 }));
     w.check(lab("c_any"), !one); w.field(lab("c_from"), one ? "" : fmtDate(S.tFrom), { indent: 15 }); w.field(lab("c_to"), one ? "" : fmtDate(S.tTo || S.end), { indent: 15 });
