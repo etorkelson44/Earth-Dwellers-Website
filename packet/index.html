@@ -7,14 +7,14 @@
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Family Packet Builder</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Londrina+Solid:wght@400;900&display=swap">
 <style>
 /* Layout: one calm column, phone first. A step rail on top, one question group per screen, a fixed-feel action row at the end of each step. */
-:root { /* Earth Dwellers look: white paper, heavy black outlines, neon purple and lime in hard offset shadows and abstract shapes. One deliberate light theme. */
+:root { /* Earth Dwellers look, in the exact shades of the main site: cream paper, plum ink, lavender highlighter, cap red. One deliberate light theme. */
   color-scheme: light;
-  --bg: #ffffff; --surface: #ffffff; --ink: #141010; --muted: #564e5e; --line: #141010;
-  --accent: #7a2cf5; --accent-ink: #141010; --lime: #c6ff2e; --lav: #e6d7ff; --soft: #f0e7ff; --gold: #c6ff2e; --warn-bg: #fff3a6; --warn-ink: #141010; --ok: #7a2cf5; --danger: #c81e3a;
-  --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif; --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, Arial, sans-serif;
+  --bg: #fcfbf3; --surface: #fffefa; --ink: #531a4a; --muted: #6d3d64; --line: #531a4a;
+  --accent: #ae9def; --accent-ink: #531a4a; --lime: #d1c8f4; --lav: #d1c8f4; --soft: #ece7fb; --gold: #ae9def; --red: #9b2929; --warn-bg: #f6dede; --warn-ink: #531a4a; --ok: #531a4a; --danger: #9b2929;
+  --display: "Londrina Solid", "Arial Black", Impact, sans-serif; --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, Arial, sans-serif;
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.45; padding-block: 16px 48px;
@@ -149,6 +149,25 @@ main { position: relative; } .gnome { position: absolute; top: -62px; inset-inli
 .rvwhy { background: var(--lav); border: 2.5px solid var(--ink); } .pages canvas { border: 2.5px solid var(--ink); box-shadow: 5px 5px 0 var(--lav); }
 .doc .n { color: var(--accent); } .seal { color: var(--ink); background: var(--lime); border-color: var(--ink); } .child { border-left-color: var(--accent); }
 .ackbox label { border-color: var(--ink); background: var(--lav); } footer { background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; color: var(--ink); }
+
+/* ---- main-site palette pass ---- */
+body { background-color: var(--bg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .1 0 0 0 0 .29 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"),
+  radial-gradient(circle at 4% 3%, var(--lav) 0 90px, transparent 91px), radial-gradient(circle at 97% 12%, var(--accent) 0 60px, transparent 61px), radial-gradient(circle at 92% 88%, var(--lav) 0 120px, transparent 121px); background-attachment: fixed; }
+h1, h2, h3, .brand, button.btn, .langbtn, .cheer strong, .eyebrow, .doc .n, nav a { font-family: var(--display); }
+h1 { text-transform: uppercase; font-weight: 900; letter-spacing: .01em; font-size: 2rem; line-height: 1.08; } h2.gt { text-transform: uppercase; font-weight: 900; font-size: 1.6rem; }
+:root[dir="rtl"] h1, :root[dir="rtl"] h2.gt { letter-spacing: 0; }
+.brand { font-weight: 900; text-transform: uppercase; font-size: 1.25rem; letter-spacing: .02em; }
+main { box-shadow: 9px 9px 0 var(--accent); background: var(--surface); }
+button.btn { background: var(--red); color: var(--bg); font-weight: 400; font-size: 1.2rem; letter-spacing: .04em; text-transform: uppercase; box-shadow: 4px 4px 0 var(--ink); border-radius: 4px; }
+button.btn.ghost { background: var(--surface); color: var(--ink); box-shadow: 4px 4px 0 var(--accent); } button.btn.danger { background: var(--surface); }
+.langbtn { font-size: 1.1rem; font-weight: 400; border-radius: 4px; } .opts label, input[type=text], input[type=date], input[type=number], input[type=password], input[type=tel], input[type=email], select { border-radius: 4px; background: var(--surface); }
+.eyebrow { color: var(--red); font-size: 1rem; font-weight: 400; } .doc .n { color: var(--red); }
+.prog .bar { background: var(--surface); } .prog .bar i { background: repeating-linear-gradient(135deg, var(--ink) 0 12px, #7a3a70 12px 24px); }
+.rail .dot.done { background: var(--ink); color: var(--bg); } .rail .dot.now { background: var(--lav); box-shadow: 3px 3px 0 var(--red); }
+.cheer { background: var(--red); color: var(--bg); box-shadow: 6px 6px 0 var(--accent); border-radius: 4px; } .cheer strong { text-transform: uppercase; font-weight: 900; font-size: 1.35rem; }
+.gnome { filter: drop-shadow(4px 4px 0 var(--accent)); } main { border-radius: 6px; } .savepanel, .rvdata, .rvwhy, footer, .note, .warn { border-radius: 4px; }
+.savepanel { box-shadow: 6px 6px 0 var(--lav); } .seal { background: var(--lav); } .lang select { box-shadow: 3px 3px 0 var(--accent); border-radius: 4px; }
+input:focus-visible, select:focus-visible, button:focus-visible, textarea:focus-visible { outline-color: var(--red); }
 </style>
 </head>
 <body>
@@ -444,7 +463,7 @@ const guideFor = path => { const k = GUIDE[path.replace(/\.\d+\./, ".")]; return
 let L = "es";
 const LANGS = [["es", "Español"], ["en", "English"], ["so", "Soomaali (Somali)"], ["fr", "Français (French)"], ["ar", "العربية (Arabic)"], ["sw", "Kiswahili (Swahili)"], ["ne", "नेपाली (Nepali)"], ["vi", "Tiếng Việt (Vietnamese)"], ["zh", "中文 (Chinese)"], ["pt", "Português (Portuguese)"], ["ht", "Kreyòl ayisyen (Haitian Creole)"], ["am", "አማርኛ (Amharic)"], ["ti", "ትግርኛ (Tigrinya)"], ["om", "Afaan Oromoo (Oromo)"], ["fa-AF", "دری (Dari)"], ["ps", "پښتو (Pashto)"], ["uk", "Українська (Ukrainian)"], ["ru", "Русский (Russian)"], ["hmn", "Hmoob (Hmong)"], ["kar", "ကညီ (Karen)"], ["my", "မြန်မာ (Burmese)"], ["rw", "Ikinyarwanda (Kinyarwanda)"], ["bs", "Bosanski (Bosnian)"], ["hi", "हिन्दी (Hindi)"], ["ur", "اردو (Urdu)"], ["tl", "Tagalog"], ["km", "ភាសាខ្មែរ (Khmer)"], ["lo", "ລາວ (Lao)"], ["ku", "Kurdî (Kurdish)"], ["ko", "한국어 (Korean)"], ["other", "Otro idioma / Other language…"]];
 const RTL = ["ar", "fa-AF", "ps", "ur"], TR = {};
-const GLOSS = 'Legal words: do not translate these word for word. They may not exist in the same form in the reader\'s home country, so say what each one means in everyday words, and put the English term in parentheses after it the first time it appears in a value. Meanings: "power of attorney" = a signed paper that lets a person you trust act for you; "attorney-in-fact" = the trusted person you name in that paper, who does not have to be a lawyer; "notary" or "notary public" = in the United States, an official who checks your ID and watches you sign, who is not a lawyer and cannot give legal advice; "parent" = the mother or father of the child, by birth or adoption; "legal guardian" = an adult who is not the mother or father of the child but whom a court has put in charge of the child (a mother or father is a parent, not a legal guardian); "parent or legal guardian" = the mother or father of the child, or another adult a court has put in charge of the child; "custody" = the legal right to care for a child and decide for the child; "court order" = a written decision signed by a judge; "delegation of parental authority" = a paper in which a parent lets another adult care for and decide for a child for a limited time; "travel consent" = a signed letter giving permission for a child to travel; "revoke" or "cancel" = take it back in writing; "incapacitated" = too sick or injured to make your own decisions; "legal advice" = guidance from a lawyer about your own situation; "landlord" = the person or company you rent your home from; "lease" = your rental agreement. Keep button labels short.';
+const GLOSS = 'Legal words: do not translate these word for word. They may not exist in the same form in the reader\'s home country, so say what each one means in everyday words, and put the English term in parentheses after it the first time it appears in a value. Meanings: "power of attorney" = a signed paper that lets a person you trust act for you; "attorney-in-fact" = the trusted person you name in that paper, who does not have to be a lawyer; "notary" or "notary public" = in the United States, an official who checks your ID and watches you sign, who is not a lawyer and cannot give legal advice; "legal guardian" or "parent or legal guardian" = the mother or father of the child, or another adult a judge has legally put in charge of the child (only where "Parent" and "Legal guardian" are offered as two separate choices to pick from, "Parent" is the mother or father and "Legal guardian" is the other adult a judge put in charge); "custody" = the legal right to care for a child and decide for the child; "court order" = a written decision signed by a judge; "delegation of parental authority" = a paper in which a parent lets another adult care for and decide for a child for a limited time; "travel consent" = a signed letter giving permission for a child to travel; "revoke" or "cancel" = take it back in writing; "incapacitated" = too sick or injured to make your own decisions; "legal advice" = guidance from a lawyer about your own situation; "landlord" = the person or company you rent your home from; "lease" = your rental agreement. Keep button labels short.';
 const SEND_ANSWERS = !(window.SITE && window.SITE.translateAnswers === false); // typed answers are sent for English translation only when a site turns this on
 let LNAME = "";
 const t = k => L === "es" ? T[k][0] : L === "en" ? T[k][1] : (TR[L] && TR[L][k]) || T[k][1];
@@ -465,10 +484,10 @@ let S = fresh();
 const KEY = "family-packet-v1";
 function persist() { try { if (S.remember) localStorage.setItem(KEY, JSON.stringify(S)); else localStorage.removeItem(KEY); } catch (e) {} }
 try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && o.v === 1) S = Object.assign(fresh(), o); } } catch (e) {}
-try { const l = localStorage.getItem(KEY + "-lang"); if (l === "en" || l === "es") L = l; else if (l) { const c = JSON.parse(localStorage.getItem(KEY + "-tr9-" + l) || "null"); if (c && c.tr) { TR[l] = c.tr; LNAME = c.name; L = l; } } } catch (e) {}
+try { const l = localStorage.getItem(KEY + "-lang"); if (l === "en" || l === "es") L = l; else if (l) { const c = JSON.parse(localStorage.getItem(KEY + "-tr10-" + l) || "null"); if (c && c.tr) { TR[l] = c.tr; LNAME = c.name; L = l; } } } catch (e) {}
 async function setLang(code, name, adv) { const st = $("#langst"); st.textContent = ""; st.classList.remove("err");
   if (code !== "es" && code !== "en" && !TR[code]) { let got = null;
-    try { got = JSON.parse(localStorage.getItem(KEY + "-tr9-" + code) || "null"); } catch (e) {}
+    try { got = JSON.parse(localStorage.getItem(KEY + "-tr10-" + code) || "null"); } catch (e) {}
     if (got && got.tr) TR[code] = got.tr;
     else { const sample = window.claude && window.claude.use ? await window.claude.use("sample") : null;
       if (!sample) { st.textContent = "Automatic translation is not available in this view. / La traducción automática no está disponible en esta vista."; st.classList.add("err"); render(true); return; }
@@ -481,7 +500,7 @@ async function setLang(code, name, adv) { const st = $("#langst"); st.textConten
             st.textContent = `${name}: ${Math.round(100 * ++done / chunks.length)}%`; } };
         await Promise.all(Array.from({ length: 5 }, work));
       } catch (e) { st.textContent = "Could not translate. / No se pudo traducir."; st.classList.add("err"); render(true); return; }
-      TR[code] = tr; try { localStorage.setItem(KEY + "-tr9-" + code, JSON.stringify({ name, tr })); } catch (e) {} st.textContent = ""; } }
+      TR[code] = tr; try { localStorage.setItem(KEY + "-tr10-" + code, JSON.stringify({ name, tr })); } catch (e) {} st.textContent = ""; } }
   L = code; LNAME = name; try { localStorage.setItem(KEY + "-lang", L); } catch (e) {} if (adv && S.step === 0 && (S.i0 | 0) === 0) { S.i0 = 1; render(); } else render(true); }
 
 function safeEnd() { const d = new Date(); d.setMonth(d.getMonth() + 6); d.setDate(d.getDate() - 2); return d.toISOString().slice(0, 10); }
