@@ -471,10 +471,13 @@ async function setLang(code, name, adv) { const st = $("#langst"); st.textConten
     else { const sample = window.claude && window.claude.use ? await window.claude.use("sample") : null;
       if (!sample) { st.textContent = "Automatic translation is not available in this view. / La traducción automática no está disponible en esta vista."; st.classList.add("err"); render(true); return; }
       const keys = Object.keys(T), tr = {}; try {
-        for (let i = 0; i < keys.length; i += 45) { st.textContent = `${name}: ${Math.min(99, Math.round(100 * i / keys.length))}%`;
-          const chunk = {}; keys.slice(i, i + 45).forEach(k => chunk[k] = T[k][1]);
-          const out = await sample.json(`You are translating the interface of a free tool that helps immigrant parents prepare family emergency papers (powers of attorney for their children and property, and a travel consent) in case a parent is detained or deported. Translate every value of the JSON object below from English into ${name}. Use plain, warm, everyday words that a person with little schooling would understand. Keep every key exactly as it is. Leave these unchanged: North Dakota, Minnesota, PDF, VIN, LawHelpMN, Grand Forks, example names, example addresses, and the official names of forms. Reply with one JSON object only, with the same keys.\n\n` + JSON.stringify(chunk));
-          if (out && typeof out === "object") Object.keys(chunk).forEach(k => { if (typeof out[k] === "string" && out[k].trim()) tr[k] = out[k]; }); }
+        const chunks = []; for (let i = 0; i < keys.length; i += 45) { const c = {}; keys.slice(i, i + 45).forEach(k => c[k] = T[k][1]); chunks.push(c); }
+        let done = 0, next = 0; st.textContent = `${name}: 0%`;
+        const work = async () => { while (next < chunks.length) { const chunk = chunks[next++];
+            const out = await sample.json(`You are translating the interface of a free tool that helps immigrant parents prepare family emergency papers (powers of attorney for their children and property, and a travel consent) in case a parent is detained or deported. Translate every value of the JSON object below from English into ${name}. Use plain, warm, everyday words that a person with little schooling would understand. Keep every key exactly as it is. Leave these unchanged: North Dakota, Minnesota, PDF, VIN, LawHelpMN, Grand Forks, example names, example addresses, and the official names of forms. Reply with one JSON object only, with the same keys.\n\n` + JSON.stringify(chunk));
+            if (out && typeof out === "object") Object.keys(chunk).forEach(k => { if (typeof out[k] === "string" && out[k].trim()) tr[k] = out[k]; });
+            st.textContent = `${name}: ${Math.round(100 * ++done / chunks.length)}%`; } };
+        await Promise.all(Array.from({ length: 5 }, work));
       } catch (e) { st.textContent = "Could not translate. / No se pudo traducir."; st.classList.add("err"); render(true); return; }
       TR[code] = tr; try { localStorage.setItem(KEY + "-tr7-" + code, JSON.stringify({ name, tr })); } catch (e) {} st.textContent = ""; } }
   L = code; LNAME = name; try { localStorage.setItem(KEY + "-lang", L); } catch (e) {} if (adv && S.step === 0 && (S.i0 | 0) === 0) { S.i0 = 1; render(); } else render(true); }
