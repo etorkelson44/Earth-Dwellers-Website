@@ -460,6 +460,9 @@ const T = {
   h_names: ["Nombres que aparecen en el contrato de renta", "Names on the lease"], h_names_h: ["Escriba el nombre de cada persona que firmó el contrato, aunque no sea usted.", "Write the name of every person who signed the lease, even if you are not one of them."],
   h_other: ["Personas en el contrato que no viven en la casa", "People on the lease who do not live in the home"], h_other_h: ["Por ejemplo, alguien que firmó para ayudarle a rentar. Si no hay nadie, déjelo en blanco.", "For example, someone who signed to help you rent. If there is no one, leave it blank."],
   h_ll: ["Nombre del dueño, administrador o compañía", "Name of the landlord, manager, or company"], h_lladdr: ["Dirección o correo del dueño, o dónde se paga la renta", "Landlord's address or email, or where rent is paid"],
+  q_co: ["¿Cuántos adultos de esta misma dirección quiere nombrar?", "How many adults at this same address do you want to name?"],
+  q_co_h: ["Si son dos o más personas que viven juntas, como una pareja, nómbrelas aquí y solo escribe la dirección una vez. Cualquiera de ellas podrá actuar.", "If two or more people live together, such as a couple, name them here and you only write the address once. Any one of them will be able to act."],
+  co_n: ["Adulto", "Adult"], g_co: ["Los otros adultos en esa misma dirección", "The other adults at that same address"], g_tadob: ["Fechas de nacimiento de quienes viajarían", "Dates of birth of the adults who would travel"],
   rels: ["tía; tío; abuela; abuelo; hermana mayor; hermano mayor; prima; primo; madrina; padrino; madrastra; padrastro; amiga de la familia; amigo de la familia; vecina; vecino", "aunt; uncle; grandmother; grandfather; older sister; older brother; cousin; godmother; godfather; stepmother; stepfather; family friend; neighbor"],
   rides: ["autobús escolar; lo(a) llevo y recojo yo; lo(a) lleva otro familiar; camina; va con un hermano o hermana; lo(a) recoge la guardería; transporte compartido con otra familia", "school bus; I drive them; another relative drives them; walks; goes with a brother or sister; the daycare picks them up; carpool with another family"],
   ka_h: ["Su información", "Your information"],
@@ -609,10 +612,10 @@ const blankExtra = () => ({ em: { lawyer: "", lawyerPhone: "", consulate: "", co
 const blankVehicle = () => ({ desc: "", plate: "", vin: "", title: "", names: "", reg: "", ins: "", keys: "" });
 function fresh() {
   return { v: 1, step: 0, i0: 0, ack: false, qi: 0, rev: 0, autoRead: "no", trAns: "yes", voice: "", rate: "1", remember: false, state: "ND", adults: "1", kids: "1", pets: "no", petsDetail: "", housing: "rent", hasVehicle: "no", vcount: "1",
-    cg: { name: "", addr: "", city: "", phone: "", rel: "", state: "ND" }, scope: "all", scopeText: "", wantProp: "yes", propSame: "yes", prop: { name: "", addr: "", city: "" },
+    cg: { name: "", addr: "", city: "", phone: "", rel: "", state: "ND", coCount: "1", co: [] }, scope: "all", scopeText: "", wantProp: "yes", propSame: "yes", prop: { name: "", addr: "", city: "" },
     me: { name: "", role: "parent", addr: "", city: "", phone: "", email: "", anum: "", cob: "" }, children: [blankChild()], ...blankExtra(),
     op: { name: "", why: "abroad", country: "", reason: "" }, sameOther: "yes", otherSign: "no", gdStart: "signing", mnPowers: "all", mnPow: {}, mnDurable: "yes", mnGifts: "no", mnAcct: "req", travelType: "any", tFrom: "", tTo: "", trip: { dest: "", leave: "", ret: "", how: "", stay: "" }, signDate: "", signCounty: "", signState: "",
-    travelSame: "yes", ta: { name: "", rel: "", dob: "", id: "", addr: "", phone: "" }, taCount: "1", taMore: [], altCount: "0", alts: [], end: "", endMN: "",
+    travelSame: "yes", ta: { name: "", rel: "", dob: "", id: "", addr: "", phone: "", coCount: "1", co: [] }, taCount: "1", taMore: [], altCount: "0", alts: [], end: "", endMN: "",
     vehicles: [blankVehicle()], home: { landlord: "", landlordPhone: "", landlordAddr: "", leaseNames: "", leaseOther: "", rent: "", leaseEnd: "", wish: "" } };
 }
 let S = fresh();
@@ -644,10 +647,11 @@ function sync() {
   const base = fresh(); S.me = Object.assign(base.me, S.me); ["em", "money", "accts", "home", "work"].forEach(k => { S[k] = Object.assign(base[k], S[k] || {}); }); S.children = S.children.map(c => Object.assign(blankChild(), c)); // answers saved by an older version gain the newer questions
   const n = Math.min(12, Math.max(1, parseInt(S.kids, 10) || 1)); S.kids = String(n);
   while (S.children.length < n) S.children.push(blankChild()); S.children.length = n;
+  fixCo(S.cg); fixCo(S.ta);
   if (!Array.isArray(S.alts)) S.alts = []; const nb = Math.min(10, Math.max(0, parseInt(S.altCount, 10) || 0)); S.altCount = String(nb);
-  while (S.alts.length < nb) S.alts.push({ name: "", rel: "", addr: "", city: "", phone: "" }); S.alts.length = nb;
+  while (S.alts.length < nb) S.alts.push({ name: "", rel: "", addr: "", city: "", phone: "" }); S.alts.length = nb; S.alts.forEach(fixCo);
   if (!Array.isArray(S.taMore)) S.taMore = []; const na = Math.min(10, Math.max(1, parseInt(S.taCount, 10) || 1)); S.taCount = String(na);
-  while (S.taMore.length < na - 1) S.taMore.push({ name: "", rel: "", dob: "", addr: "", phone: "" }); S.taMore.length = na - 1;
+  while (S.taMore.length < na - 1) S.taMore.push({ name: "", rel: "", dob: "", addr: "", phone: "" }); S.taMore.length = na - 1; S.taMore.forEach(fixCo);
   const v = S.hasVehicle === "yes" ? Math.min(3, Math.max(1, parseInt(S.vcount, 10) || 1)) : 0;
   while (S.vehicles.length < Math.max(v, 1)) S.vehicles.push(blankVehicle()); S.vehicles.length = Math.max(v, 1);
   if (S.children.length > 1 && S.sameOther === "no" && S.op.why === "signs") S.op.why = "abroad";
@@ -687,6 +691,13 @@ function autofill(el) { const m = /^children\.(\d+)\.(school|doctor)$/.exec(el.d
   const d = SCHOOLS.find(x => x.n.toLowerCase() === v);
   if (sib) ["schoolPhone", "schoolAddr", "schoolWeb", "schoolHours", "schoolCal"].forEach(k => fill(k, sib[k]));
   else if (d) { fill("schoolPhone", d.p); fill("schoolAddr", d.a); fill("schoolWeb", d.w); fill("schoolHours", d.h); fill("schoolCal", d.c); } }
+const blankCo = () => ({ name: "", rel: "", phone: "", dob: "" });
+function fixCo(o) { if (!Array.isArray(o.co)) o.co = []; const n = Math.min(4, Math.max(1, parseInt(o.coCount, 10) || 1)); o.coCount = String(n); while (o.co.length < n - 1) o.co.push(blankCo()); o.co.length = n - 1; }
+const crew = o => [{ name: o.name, rel: o.rel, phone: o.phone, dob: o.dob }].concat(o.co || []).filter(a => norm(a.name));
+const namesOf = o => crew(o).map(a => norm(a.name)).join(" or ");            // "Ana Ruiz or Luis Ruiz": either may act
+const lineOf = (o, k, fmt) => { const c = crew(o), f = fmt || norm; if (c.length < 2) return f(o[k]); return c.filter(a => norm(a[k])).map(a => `${norm(a.name)}: ${f(a[k])}`).join("; "); };
+const coCount = path => txt(`${path}.coCount`, t("q_co"), { type: "number", attrs: ' min="1" max="4" inputmode="numeric" data-r="1"', hint: t("q_co_h") });
+const coFields = (path, o, withDob) => (o.co || []).map((a, j) => txt(`${path}.co.${j}.name`, `${t("co_n")} ${j + 2}: ${t("name")}`) + txt(`${path}.co.${j}.rel`, `${t("co_n")} ${j + 2}: ${t("q_rel")}`, { list: pick("rels") }) + txt(`${path}.co.${j}.phone`, `${t("co_n")} ${j + 2}: ${t("phone")}`, { type: "tel" }) + (withDob ? txt(`${path}.co.${j}.dob`, `${t("co_n")} ${j + 2}: ${t("dob")}`, { type: "date" }) : "")).join("");
 const grp = (title, ...parts) => `<div class="grp" data-title="${esc(title)}">${parts.join("")}</div>`;
 const kidName = (c, i) => c.name || `${t("child")} ${i + 1}`;
 // Travel consents: one for everyone, unless children have different other parents AND one of those parents will sign.
@@ -740,11 +751,12 @@ function view() {
     ${radio("housing", t("q_housing"), [["rent", t("rent")], ["own", t("own")], ["other", t("other")]])}
     ${radio("hasVehicle", t("q_vehicle"), YN())}${S.hasVehicle === "yes" ? radio("vcount", t("q_vcount"), [["1", "1"], ["2", "2"], ["3", "3"]]) : ""}`;
   if (s === 2) return `<h1>${esc(t("s2_h"))}</h1><p class="muted">${esc(t("s2_p"))}</p>
-    ${grp(t("s2_h"), txt("cg.name", t("name")), txt("cg.rel", t("q_rel"), { list: pick("rels") }))}
-    ${grp(t("g_cgaddr"), txt("cg.addr", t("addr")), txt("cg.city", t("city")), txt("cg.phone", t("phone"), { type: "tel" }))}
+    ${grp(t("s2_h"), coCount("cg"), txt("cg.name", t("name")), txt("cg.rel", t("q_rel"), { list: pick("rels") }), txt("cg.phone", t("phone"), { type: "tel" }))}
+    ${S.cg.co.length ? grp(t("g_co"), coFields("cg", S.cg)) : ""}
+    ${grp(t("g_cgaddr"), txt("cg.addr", t("addr")), txt("cg.city", t("city")))}
     ${radio("cg.state", t("q_cgstate"), [["ND", "North Dakota"], ["MN", "Minnesota"], ["other", t("otherstate")]])}
     ${txt("altCount", t("q_altcount"), { type: "number", attrs: ' min="0" max="10" inputmode="numeric" data-r="1"', hint: t("q_altcount_h") })}
-    ${S.alts.map((a, i) => grp(`${t("g_alt")} ${i + 1}`, txt(`alts.${i}.name`, t("name")), txt(`alts.${i}.rel`, t("q_rel"), { list: pick("rels") }), txt(`alts.${i}.addr`, t("addr")), txt(`alts.${i}.city`, t("city")), txt(`alts.${i}.phone`, t("phone"), { type: "tel" }))).join("")}
+    ${S.alts.map((a, i) => grp(`${t("g_alt")} ${i + 1}`, coCount(`alts.${i}`), txt(`alts.${i}.name`, t("name")), txt(`alts.${i}.rel`, t("q_rel"), { list: pick("rels") }), txt(`alts.${i}.phone`, t("phone"), { type: "tel" }), coFields(`alts.${i}`, a), txt(`alts.${i}.addr`, t("addr")), txt(`alts.${i}.city`, t("city")))).join("")}
     ${careStates().includes("ND") ? radio("scope", t("q_scope"), [["all", t("sc_all")], ["spec", t("sc_spec")]], t("q_scope_h")) + (S.scope === "spec" ? txt("scopeText", t("sc_text")) : "") : ""}
     ${radio("wantProp", t("q_prop"), YN(), t("q_prop_h"))}
     ${S.wantProp === "yes" ? radio("propSame", t("q_propsame"), YN()) : ""}
@@ -776,9 +788,9 @@ function view() {
         + (consents().some(g => !g.signs) ? grp(t("g_ops"), radio("op.why", t("q_opx"), WHY), whyExtra()) : "")}
     ${txt("taCount", t("q_tacount"), { type: "number", attrs: ' min="1" max="10" inputmode="numeric" data-r="1"', hint: t("q_tacount_h") })}
     ${radio("travelSame", t(S.taMore.length ? "q_travel_n" : "q_travel"), [["yes", t("t_same")], ["no", t("t_other")]])}
-    ${S.travelSame === "no" ? grp(`${t("g_tan")} 1`, txt("ta.name", t("name")), txt("ta.rel", t("q_rel"), { list: pick("rels") }), txt("ta.dob", t("dob"), { type: "date", hint: t("ta_id_h") }), txt("ta.addr", t("addr") + ", " + t("city").toLowerCase()), txt("ta.phone", t("phone"), { type: "tel" }))
-      : txt("ta.dob", t("ta_dob"), { type: "date", hint: t("ta_id_h") })}
-    ${S.taMore.map((a, i) => grp(`${t("g_tan")} ${i + 2}`, txt(`taMore.${i}.name`, t("name")), txt(`taMore.${i}.rel`, t("q_rel"), { list: pick("rels") }), txt(`taMore.${i}.dob`, t("dob"), { type: "date", hint: t("ta_id_h") }), txt(`taMore.${i}.addr`, t("addr") + ", " + t("city").toLowerCase()), txt(`taMore.${i}.phone`, t("phone"), { type: "tel" }))).join("")}
+    ${S.travelSame === "no" ? grp(`${t("g_tan")} 1`, coCount("ta"), txt("ta.name", t("name")), txt("ta.rel", t("q_rel"), { list: pick("rels") }), txt("ta.dob", t("dob"), { type: "date", hint: t("ta_id_h") }), txt("ta.phone", t("phone"), { type: "tel" }), coFields("ta", S.ta, true), txt("ta.addr", t("addr") + ", " + t("city").toLowerCase()))
+      : grp(t("g_tadob"), txt("ta.dob", S.cg.co.length ? `${norm(S.cg.name) || t("co_n") + " 1"}: ${t("dob")}` : t("ta_dob"), { type: "date", hint: t("ta_id_h") }), ...S.cg.co.map((a, j) => txt(`cg.co.${j}.dob`, `${norm(a.name) || t("co_n") + " " + (j + 2)}: ${t("dob")}`, { type: "date" })))}
+    ${S.taMore.map((a, i) => grp(`${t("g_tan")} ${i + 2}`, coCount(`taMore.${i}`), txt(`taMore.${i}.name`, t("name")), txt(`taMore.${i}.rel`, t("q_rel"), { list: pick("rels") }), txt(`taMore.${i}.dob`, t("dob"), { type: "date", hint: t("ta_id_h") }), txt(`taMore.${i}.phone`, t("phone"), { type: "tel" }), coFields(`taMore.${i}`, a, true), txt(`taMore.${i}.addr`, t("addr") + ", " + t("city").toLowerCase()))).join("")}
     ${radio("travelType", t("q_ttype"), [["any", t("tt_any")], ["one", t("tt_one")]], t("q_ttype_h"))}
     ${S.travelType === "any" ? grp(t("g_tdates"), txt("tFrom", t("t_from"), { type: "date" }), txt("tTo", t("t_to"), { type: "date" }))
       : grp(t("g_trip"), txt("trip.dest", t("tr_dest")), txt("trip.leave", t("tr_leave"), { type: "date" }), txt("trip.ret", t("tr_ret"), { type: "date" }), txt("trip.how", t("tr_how")), txt("trip.stay", t("tr_stay")))}
@@ -796,17 +808,17 @@ function view() {
     ${grp(t("g_accts"), txt("accts.a1", t("a_acct") + " 1", { hint: t("a_acct_h") }), txt("accts.a2", t("a_acct") + " 2"), txt("accts.a3", t("a_acct") + " 3"), txt("accts.pwWhere", t("a_pw"), { hint: t("a_pw_h") }))}`; }
   const p = plan();
   if ((S.rev | 0) < p.docs.length) { const d = p.docs[S.rev | 0], J = (...a) => a.filter(Boolean).join(", "), kids = S.children.map(c => J(c.name, fmtDate(c.dob))), ag = S.propSame === "yes" ? S.cg : S.prop;
-    const R = { sum: [[t("r_you"), J(S.me.name, S.me.addr, S.me.city, S.me.phone)], [t("x_children"), kids.join(" · ")], [t("x_cg"), J(S.cg.name, S.cg.rel, S.cg.phone)], [t("q_anum"), S.me.anum], [t("q_lawyer"), J(S.em.lawyer, S.em.lawyerPhone)], [t("q_contact"), J(S.em.contact, S.em.contactPhone)], [t("x_work"), J(S.work.employer, S.work.sup, S.work.supPhone)], [t("g_money"), J(S.money.bank1, S.money.bank2)], [t("x_op"), S.children.length > 1 && S.sameOther === "no" ? S.children.map(c => c.opName).filter(Boolean).join(" · ") : S.op.name]]
+    const R = { sum: [[t("r_you"), J(S.me.name, S.me.addr, S.me.city, S.me.phone)], [t("x_children"), kids.join(" · ")], [t("x_cg"), J(namesOf(S.cg), lineOf(S.cg, "phone"))], [t("q_anum"), S.me.anum], [t("q_lawyer"), J(S.em.lawyer, S.em.lawyerPhone)], [t("q_contact"), J(S.em.contact, S.em.contactPhone)], [t("x_work"), J(S.work.employer, S.work.sup, S.work.supPhone)], [t("g_money"), J(S.money.bank1, S.money.bank2)], [t("x_op"), S.children.length > 1 && S.sameOther === "no" ? S.children.map(c => c.opName).filter(Boolean).join(" · ") : S.op.name]]
         .concat(S.hasVehicle === "yes" ? S.vehicles.map((v, i) => [`${t("x_vehicle")} ${i + 1}`, J(v.desc, v.plate, v.vin, v.names)]) : []).concat(S.housing === "rent" ? [[t("x_landlord"), J(S.home.landlord, S.home.landlordPhone)], [t("h_names"), S.home.leaseNames]] : []),
-      alt: [[t("r_you"), S.me.name]].concat(S.children.map((c, i) => [`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))]), [[t("x_cg"), S.cg.name]], S.alts.filter(a => norm(a.name)).map((a, i) => [`${t("g_alt")} ${i + 1}`, J(a.name, a.rel, a.addr, a.city, a.phone)])),
+      alt: [[t("r_you"), S.me.name]].concat(S.children.map((c, i) => [`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))]), [[t("x_cg"), namesOf(S.cg)]], S.alts.filter(a => norm(a.name)).map((a, i) => [`${t("g_alt")} ${i + 1}`, J(namesOf(a), a.addr, a.city, lineOf(a, "phone"))])),
       kid: S.children.flatMap((c, i) => [[`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))], [t("k_doctor"), J(c.doctor, c.doctorPhone)], [t("k_ins"), c.insurance], [t("k_allergy"), c.allergies], [t("k_meds"), c.meds], [t("k_school"), J(c.school, c.schoolPhone, c.schoolContact)]]),
       ndm: [[t("r_you"), J(S.me.name, t(S.me.role === "guardian" ? "guardian" : "parent"))], [t("x_addr"), J(S.me.addr, S.me.city)]].concat(S.children.map((c, i) => [`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))]))
-        .concat([[t("x_cg"), J(S.cg.name, S.cg.addr, S.cg.city)], [t("r_auth"), S.scope === "spec" ? S.scopeText : t("sc_all")], [t("r_until"), fmtDate(S.end)], [t("r_copies"), String(d.n)]]),
-      mnd: [[t("r_you"), S.me.name]].concat(S.children.map((c, i) => [`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))])).concat([[t("x_cg"), S.cg.name], [t("r_until"), fmtDate(S.endMN)], [t("r_copies"), String(d.n)]]),
+        .concat([[t("x_cg"), J(namesOf(S.cg), S.cg.addr, S.cg.city)], [t("r_auth"), S.scope === "spec" ? S.scopeText : t("sc_all")], [t("r_until"), fmtDate(S.end)], [t("r_copies"), String(d.n)]]),
+      mnd: [[t("r_you"), S.me.name]].concat(S.children.map((c, i) => [`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))])).concat([[t("x_cg"), namesOf(S.cg)], [t("r_until"), fmtDate(S.endMN)], [t("r_copies"), String(d.n)]]),
       ndp: [[t("r_you"), J(S.me.name, S.me.addr, S.me.city)], [t("x_prop"), J(ag.name, ag.addr, ag.city)], [t("r_start"), t(S.gdStart === "incap" ? "gd_incap" : "gd_sign")]],
       mnp: [[t("r_you"), J(S.me.name, S.me.addr, S.me.city)], [t("x_prop"), J(ag.name, ag.addr, ag.city)], [t("r_powers"), S.mnPowers === "some" ? "ABCDEFGHIJKLM".split("").filter(k => S.mnPow[k]).map(k => t("p" + k)).join(" · ") : t("mp_all")]],
       trav: consents().flatMap((g, i, all) => g.kids.map((c, j) => [`${all.length > 1 ? t("r_doc") + " " + (i + 1) + " · " : ""}${t("child")} ${j + 1}`, J(c.name, fmtDate(c.dob), c.pob, c.passport)]).concat([[t("x_op"), J(g.others.join("; "), g.signs ? t("op_signs") : t("op_" + (S.op.why === "signs" ? "abroad" : S.op.why)))]]))
-        .concat([[t("r_adult"), [S.travelSame === "yes" ? J(S.cg.name, S.cg.rel) : J(S.ta.name, S.ta.rel)].concat(S.taMore.map(a => J(a.name, a.rel))).filter(Boolean).join(" · ")], [t("r_travel"), S.travelType === "one" ? J(S.trip.dest, fmtDate(S.trip.leave), fmtDate(S.trip.ret)) : J(t("tt_any"), fmtDate(S.tFrom), fmtDate(S.tTo || S.end))]]) }[d.type];
+        .concat([[t("r_adult"), [namesOf(S.travelSame === "yes" ? S.cg : S.ta)].concat(S.taMore.map(a => namesOf(a))).filter(Boolean).join(" · ")], [t("r_travel"), S.travelType === "one" ? J(S.trip.dest, fmtDate(S.trip.leave), fmtDate(S.trip.ret)) : J(t("tt_any"), fmtDate(S.tFrom), fmtDate(S.tTo || S.end))]]) }[d.type];
     const ex = ["what", "why", "how"].map(x => [t("e_" + x), t(`e_${d.type}_${x}`)]);
     return `<p class="eyebrow">${esc(t("r_h"))} · ${(S.rev | 0) + 1} ${esc(t("of"))} ${p.docs.length}</p><h1>${esc(d.title)}</h1><p class="muted">${esc(t("r_check"))}</p>
       <div class="rv"><div class="rvleft"><h2>${esc(t("r_pages"))}</h2><p class="muted">${esc(t("r_zoom"))}</p><div id="pages" class="pages" data-type="${d.type}"><p class="muted">${esc(t("r_prep"))}</p></div><div class="rvdata"><h2>${esc(t("r_list"))}</h2><dl>${R.map(x => `<dt>${esc(x[0])}</dt><dd${x[1] ? "" : ' class="blank"'}>${esc(x[1] || t("r_blank"))}</dd>`).join("")}</dl></div></div>
@@ -1033,7 +1045,7 @@ function put(page, s, x, y, max) { let v = norm(s), size = 10.5; if (!v) return;
 const EN = {};
 const b2 = v => { const k = norm(v); return k && EN[k] && EN[k].toLowerCase() !== k.toLowerCase() ? k + " / " + EN[k] : k; };
 function idPatterns() { // every name and address the family has typed, so they can be covered up inside free text
-  const names = S.taMore.map(a => a.name).concat(S.alts.map(a => a.name), [S.home.leaseNames, S.home.leaseOther, S.work.employer, S.work.sup], [S.me.name, S.cg.name, S.prop.name, S.op.name, S.ta.name, S.home.landlord, S.em.lawyer, S.em.contact, S.money.bank1, S.money.bank2].concat(S.children.flatMap(c => [c.doctor, c.dentist, c.school, c.schoolContact]))).concat(S.children.flatMap(c => [c.name, c.opName]), S.vehicles.map(v => v.names));
+  const names = [S.cg, S.ta].concat(S.taMore, S.alts).flatMap(o => (o.co || []).map(a => a.name)).concat(S.taMore.map(a => a.name), S.alts.map(a => a.name), [S.home.leaseNames, S.home.leaseOther, S.work.employer, S.work.sup], [S.me.name, S.cg.name, S.prop.name, S.op.name, S.ta.name, S.home.landlord, S.em.lawyer, S.em.contact, S.money.bank1, S.money.bank2].concat(S.children.flatMap(c => [c.doctor, c.dentist, c.school, c.schoolContact]))).concat(S.children.flatMap(c => [c.name, c.opName]), S.vehicles.map(v => v.names));
   const whole = S.taMore.map(a => a.addr).concat(S.alts.flatMap(a => [a.addr, a.city]), [S.me.addr, S.me.city, S.cg.addr, S.cg.city, S.prop.addr, S.prop.city, S.ta.addr, S.trip.stay, S.trip.dest].concat(S.children.map(c => c.pob)));
   const parts = new Set(); names.concat(whole).forEach(v => { v = norm(v); if (v.length >= 3) parts.add(v); });
   names.forEach(v => norm(v).split(/[\s,;]+/).forEach(w => { if (w.length >= 3 && !/^\d+$/.test(w)) parts.add(w); }));
@@ -1043,7 +1055,7 @@ function maskText(v, pats) { const held = []; const hide = m => { held.push(m); 
   if (pats.length) out = out.replace(new RegExp("(?<![\\p{L}\\p{N}])(" + pats.join("|") + ")(?![\\p{L}\\p{N}])", "giu"), hide);
   out = out.replace(/\d[\d\s().\-\/]{2,}\d|\d{3,}/g, hide); return { out, held }; }
 async function englishAnswers() { if (L === "en" || !SEND_ANSWERS) return;
-  const vals = [...new Set([S.cg.rel, S.ta.rel, S.petsDetail, S.scopeText, S.op.reason, S.op.country, S.home.rent, S.home.wish, S.trip.how].concat(S.vehicles.flatMap(v => [v.desc, v.keys]), S.children.flatMap(c => [c.allergies, c.meds, c.conditions, c.routine, c.transport]), S.taMore.map(a => a.rel), S.alts.map(a => a.rel), [S.work.pay]).map(norm).filter(v => v && !EN[v]))];
+  const vals = [...new Set([S.cg.rel, S.ta.rel, S.petsDetail, S.scopeText, S.op.reason, S.op.country, S.home.rent, S.home.wish, S.trip.how].concat(S.vehicles.flatMap(v => [v.desc, v.keys]), S.children.flatMap(c => [c.allergies, c.meds, c.conditions, c.routine, c.transport]), S.taMore.map(a => a.rel), S.alts.map(a => a.rel), [S.cg, S.ta].concat(S.taMore, S.alts).flatMap(o => (o.co || []).map(a => a.rel)), [S.work.pay]).map(norm).filter(v => v && !EN[v]))];
   if (!vals.length) return; const pats = idPatterns(), masked = vals.map(v => maskText(v, pats)), send = masked.map((m, i) => i).filter(i => /\p{L}{2}/u.test(masked[i].out.replace(/\[\[\d+\]\]/g, "")));
   if (!send.length) return; const sample = window.claude && window.claude.use ? await window.claude.use("sample") : null; if (!sample) return;
   try { const out = await sample.json("Translate each string in this JSON array into plain English. Markers like [[1]] stand for private details that were removed: keep every marker exactly as it is, in a sensible place. If a string is already in English, return it unchanged. Reply with one JSON array of the same length and nothing else.\n\n" + JSON.stringify(send.map(i => masked[i].out)), { cache: false });
@@ -1057,7 +1069,7 @@ async function buildPacket() {
   const { PDFDocument, StandardFonts } = PDFLib; sync(); await englishAnswers();
   const out = await PDFDocument.create(), f = await out.embedFont(StandardFonts.Helvetica), b = await out.embedFont(StandardFonts.HelveticaBold);
   FONTS = { f, b }; IMGS = []; CTX = document.createElement("canvas").getContext("2d");
-  const p = plan(), ta = S.travelSame === "yes" ? { name: S.cg.name, rel: S.cg.rel, addr: [S.cg.addr, S.cg.city].filter(Boolean).join(", "), phone: S.cg.phone, dob: "", id: "" } : S.ta;
+  const p = plan(), ta = S.travelSame === "yes" ? { name: S.cg.name, rel: S.cg.rel, addr: [S.cg.addr, S.cg.city].filter(Boolean).join(", "), phone: S.cg.phone, dob: "", id: "", co: S.cg.co } : S.ta;
   const agent = S.propSame === "yes" ? S.cg : S.prop;
   ta.dob = S.ta.dob; ta.id = S.ta.id; const sd = "", sdm = null; // signing dates are written by hand in front of the notary
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -1075,8 +1087,8 @@ async function buildPacket() {
   if (S.me.anum || S.me.cob) { w.field(lab("q_anum"), S.me.anum); w.field(lab("q_cob"), S.me.cob); }
   if (S.em.lawyer || S.em.lawyerPhone || S.em.consulate || S.em.contact || S.em.contactPhone) { sec("x_em"); w.field(lab("q_lawyer"), J(S.em.lawyer, S.em.lawyerPhone)); w.field(lab("q_consulate"), S.em.consulate); w.field(lab("q_contact"), J(S.em.contact, S.em.contactPhone)); }
   sec("x_children"); S.children.forEach((c, i) => w.field(`${i + 1}. ${lab("x_namedob")}`, [c.name, fmtDate(c.dob)].filter(Boolean).join("   ")));
-  sec("x_cg"); w.field(lab("x_name"), S.cg.name); w.field(lab("x_rel"), b2(S.cg.rel)); w.field(lab("x_addr"), J(S.cg.addr, S.cg.city)); w.field(lab("x_phone"), S.cg.phone);
-  S.alts.filter(a => norm(a.name)).forEach((a, i) => w.field(`${lab("g_alt")} ${i + 1}`, J(a.name, b2(a.rel), a.phone)));
+  sec("x_cg"); w.field(lab("x_name"), namesOf(S.cg)); w.field(lab("x_rel"), lineOf(S.cg, "rel", b2)); w.field(lab("x_addr"), J(S.cg.addr, S.cg.city)); w.field(lab("x_phone"), lineOf(S.cg, "phone"));
+  S.alts.filter(a => norm(a.name)).forEach((a, i) => { w.field(`${lab("g_alt")} ${i + 1}`, namesOf(a)); w.field(lab("x_rel"), lineOf(a, "rel", b2), { indent: 15 }); w.field(lab("x_addr"), J(a.addr, a.city), { indent: 15 }); w.field(lab("x_phone"), lineOf(a, "phone"), { indent: 15 }); });
   if (S.wantProp === "yes") { sec("x_prop"); w.field(lab("x_name"), agent.name); w.field(lab("x_addr"), J(agent.addr, agent.city)); }
   sec("x_op"); if (S.children.length > 1 && S.sameOther === "no") S.children.forEach((c, i) => w.field(`${i + 1}. ${c.name || ""}`, c.opName)); else w.field(lab("x_name"), S.op.name);
   if (S.op.why === "abroad") w.field(lab("x_country"), b2(S.op.country));
@@ -1109,15 +1121,15 @@ async function buildPacket() {
       put(p1, S.me.name, 134, 704, 212); mark(p1, S.me.role === "guardian" ? 460 : 409, 702);
       S.children.slice(c * 3, c * 3 + 3).forEach((k, i) => { const y = [670, 653, 636][i]; put(p1, k.name, 110, y, 217); put(p1, fmtDate(k.dob), 413, y, 86); });
       put(p1, S.me.addr, 179, 614, 270); put(p1, S.me.city, 179, 597, 246);
-      put(p1, S.cg.name, 218, 534, 318); put(p1, S.cg.addr, 218, 517, 318); put(p1, S.cg.city, 218, 501, 318);
+      put(p1, namesOf(S.cg), 218, 534, 318); put(p1, S.cg.addr, 218, 517, 318); put(p1, S.cg.city, 218, 501, 318);
       if (S.scope === "spec") { mark(p1, 109, 410); const st = norm(S.scopeText), ls = wrap(EN[st] && EN[st].toLowerCase() !== st.toLowerCase() ? `${EN[st]} (${st})` : st, 10.5, false, 424); put(p1, ls[0] || "", 110, 396, 426); put(p1, ls.slice(1).join(" "), 110, 379, 426); }
       else mark(p1, 108, 452);
       put(p1, sd, 143, 287, 220); put(p1, fmtDate(S.end), 274, 356, 190); put(p1, S.me.name, 303, 268, 234); put(p1, S.me.addr, 74, 228, 240); put(p1, S.me.city, 324, 228, 214); put(p1, S.me.phone, 74, 192, 240); put(p1, S.me.email, 324, 192, 214); } }
   else { explain("mnd", "d_mnd"); const bytes = await getForm("mn-dopa.pdf"); // LawHelpMN's own form pages (Minnesota Legal Services Coalition, 2026), one per child
     for (const k of S.children) { const src = await PDFDocument.load(bytes); const [p1, p2] = await out.copyPages(src, [3, 4]); out.addPage(p1); out.addPage(p2); plain(p1); plain(p2);
-      put(p1, S.me.name, 160, 607, 286); put(p1, k.name, 192, 580, 256); put(p1, fmtDate(k.dob), 212, 554, 136); put(p1, S.cg.name, 147, 514, 262); put(p1, k.name, 339, 485, 190);
+      put(p1, S.me.name, 160, 607, 286); put(p1, k.name, 192, 580, 256); put(p1, fmtDate(k.dob), 212, 554, 136); put(p1, namesOf(S.cg), 147, 514, 262); put(p1, k.name, 339, 485, 190);
       if (S.endMN) { mark(p1, 90.5, 370); put(p1, fmtDate(S.endMN), 135, 374, 160); }
-      put(p1, S.signCounty, 137, 651, 132); put(p2, sd, 103, 629, 98); put(p2, S.me.name, 302, 587, 240); put(p2, k.name, 322, 326, 202); put(p2, S.cg.name, 308, 231, 236); } }
+      put(p1, S.signCounty, 137, 651, 132); put(p2, sd, 103, 629, 98); put(p2, S.me.name, 302, 587, 240); put(p2, k.name, 322, 326, 202); put(p2, namesOf(S.cg), 308, 231, 236); } }
 
   // 2b. backup caregivers (ours): a short signed page per state, so the official children's forms stay exactly as published
   const backups = S.alts.filter(a => norm(a.name));
@@ -1127,9 +1139,9 @@ async function buildPacket() {
       w.field(lab("c_state"), st === "MN" ? "Minnesota" : "North Dakota"); w.field(lab("c_county"), S.signCounty);
       h("al_1"); w.para("al_1p"); w.field(lab("x_name"), S.me.name); w.field(lab("x_addr"), J(S.me.addr, S.me.city));
       S.children.forEach((c, i) => w.field(`${lab("child")} ${i + 1}: ${lab("x_namedob")}`, [c.name, fmtDate(c.dob)].filter(Boolean).join("   ")));
-      w.field(lab("al_first"), S.cg.name);
+      w.field(lab("al_first"), namesOf(S.cg));
       h("al_2"); w.para(st === "MN" ? "al_2mn" : "al_2nd"); w.field(lab("al_ends"), fmtDate(st === "MN" ? S.endMN : S.end));
-      backups.forEach((a, i) => { w.gap(3); w.room(96); w.text(`${lab("g_alt")} ${i + 1}`, { bold: true, after: 0 }); w.field(lab("c_full"), a.name); w.field(lab("c_rel"), b2(a.rel)); w.field(lab("x_addr"), J(a.addr, a.city)); w.field(lab("c_tel"), a.phone); });
+      backups.forEach((a, i) => { w.gap(3); w.room(96); w.text(`${lab("g_alt")} ${i + 1}`, { bold: true, after: 0 }); w.field(lab("c_full"), namesOf(a)); w.field(lab("c_rel"), lineOf(a, "rel", b2)); w.field(lab("x_addr"), J(a.addr, a.city)); w.field(lab("c_tel"), lineOf(a, "phone")); });
       h("al_3"); w.para("al_3p");
       w.room(170); h("c_A", "A. "); w.para("c_Ap"); w.field(lab("c_date"), ""); w.field(lab("c_sig"), ""); w.field(lab("c_print"), S.me.name);
       w.room(150); h("c_N", "B. "); w.para("c_Np"); w.field(lab("c_date"), ""); w.field(lab("c_Nn"), ""); w.field(lab("c_Ns"), ""); w.field(lab("c_Ne"), ""); } }
@@ -1169,7 +1181,7 @@ async function buildPacket() {
       w.check(lab("c_w4"), S.op.why === "other"); w.field(lab("c_w4r"), S.op.why === "other" ? b2(S.op.reason) : "", { indent: 15 }); }
     h("c_3"); const adults = [ta].concat(S.taMore);
     adults.forEach((a, n) => { if (adults.length > 1) { w.gap(3); w.room(40); w.text(`${lab("c_adultn")} ${n + 1}`, { bold: true, after: 0 }); }
-      w.field(lab("c_full"), a.name); w.field(lab("c_rel"), b2(a.rel)); w.field(lab("c_dob"), fmtDate(a.dob)); w.field(lab("x_addr"), a.addr); w.field(lab("c_tel"), a.phone); });
+      w.field(lab("c_full"), namesOf(a)); w.field(lab("c_rel"), lineOf(a, "rel", b2)); w.field(lab("c_dob"), lineOf(a, "dob", fmtDate)); w.field(lab("x_addr"), a.addr); w.field(lab("c_tel"), lineOf(a, "phone")); });
     const one = S.travelType === "one", tv = [S.trip.dest, fmtDate(S.trip.leave), fmtDate(S.trip.ret), b2(S.trip.how), S.trip.stay];
     h("c_4"); w.check(lab("c_one"), one); ["c_dest", "c_leave", "c_ret", "c_how", "c_stay"].forEach((k, i) => w.field(lab(k), one ? tv[i] : "", { indent: 15 }));
     w.check(lab("c_any"), !one); w.field(lab("c_from"), one ? "" : fmtDate(S.tFrom), { indent: 15 }); w.field(lab("c_to"), one ? "" : fmtDate(S.tTo || S.end), { indent: 15 });
