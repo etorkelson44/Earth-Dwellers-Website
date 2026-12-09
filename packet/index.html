@@ -59,6 +59,7 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 main { animation: slide .28s ease-out; } @keyframes slide { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { main { animation: none; } }
 button.btn { transition: transform .08s ease; } button.btn:active { transform: scale(.96); }
+.purpose { display: flex; flex-direction: column; gap: 8px; border-width: 2.5px; box-shadow: 5px 5px 0 var(--orange); font-size: 1rem; } .purpose strong { font-family: var(--display); font-size: 1.3rem; }
 .startopts { display: flex; flex-direction: column; gap: 6px; } .startopts .langbtn { font-size: 1.2rem; padding: 16px; } .startopts p { margin-bottom: 12px; } .sure { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; border-color: var(--red); box-shadow: 4px 4px 0 var(--red); } .sure strong { font-family: var(--display); font-size: 1.3rem; } .sure p { margin: 0; }
 .langgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .langbtn { font: inherit; text-align: start; padding: 12px 14px; min-height: 52px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
@@ -258,6 +259,28 @@ const T = {
   s0_li1: ["Toma de 15 a 20 minutos. Puede guardar y terminar después.", "It takes 15 to 20 minutes. You can save and finish later."],
   s0_li2: ["No se firma nada aquí. Las firmas se hacen en papel, frente al notario.", "Nothing is signed here. Signatures happen on paper, in front of the notary."],
   s0_li3: ["Sus respuestas se guardan solo en este dispositivo.", "Your answers are kept only on this device."],
+  pp_h: ["Para qué sirve este paquete", "What this packet is for"],
+  pp_1: ["Es un plan de emergencia. Si usted es detenido(a), ya habrá un plan para usted, para sus cosas y para sus hijos.", "It is an emergency plan. If you are detained, there will already be a plan in place for you, your belongings, and your children."],
+  pp_2: ["Usted puede cancelar estos formularios por escrito en cualquier momento. No pierde ningún derecho como madre o padre.", "You can cancel these forms in writing at any time. You do not give up any of your rights as a parent."],
+  pp_3: ["Las personas que usted nombre para cuidar a sus hijos o viajar con ellos deben ser adultos de confianza: de preferencia que sus hijos ya conozcan, que estén de acuerdo en aceptar esa responsabilidad y, mejor todavía, que sean ciudadanos de los Estados Unidos por nacimiento o por naturalización, con poco o ningún riesgo de ser detenidos o deportados.", "The people you name to care for your children or travel with them should be trusted adults: preferably ones your children already know, who agree to take on that responsibility, and, better still, who are U.S. citizens by birth or naturalization, with little or no risk of being detained or deported themselves."],
+  q_altcount: ["¿Cuántas personas de respaldo quiere nombrar para cuidar a sus hijos?", "How many backup caregivers do you want to name for your children?"],
+  q_altcount_h: ["Una persona de respaldo cuida a sus hijos solo si la primera persona no puede o no quiere hacerlo. Puede nombrar a todas las que quiera, o escribir 0.", "A backup caregiver cares for your children only if the first person cannot or will not. You can name as many as you want, or write 0."],
+  g_alt: ["Persona de respaldo", "Backup caregiver"],
+  d_alt: ["Nombramiento de personas de respaldo para cuidar a los hijos", "Appointment of backup caregivers for the children"],
+  d_alt_d: ["Una página aparte que nombra a las personas de respaldo, en orden. Va junto con el poder para el cuidado de los hijos. Usted la firma ante el notario.", "A separate page naming your backup caregivers, in order. It goes with the power of attorney for the children. You sign it before the notary."],
+  e_alt_what: ["Una página que nombra a una o más personas de respaldo para cuidar a sus hijos si la primera persona no puede o no quiere hacerlo.", "A page naming one or more backup caregivers for your children if the first person cannot or will not act."],
+  e_alt_why: ["El formulario oficial solo tiene espacio para una persona. Esta página agrega a las personas de respaldo sin cambiar el formulario oficial.", "The official form has room for only one person. This page adds your backups without changing the official form."],
+  e_alt_how: ["Firme solo frente al notario y escriba la fecha ese día. Guárdela junto con el poder para el cuidado de los hijos. No es un formulario del gobierno, y la ley no dice con claridad si se puede nombrar a personas de respaldo de esta manera, así que pida a un abogado que la revise si puede.", "Sign only in front of the notary and write the date that day. Keep it with the power of attorney for the children. It is not a government form, and the law does not clearly say whether backups can be named this way, so ask a lawyer to review it if you can."],
+  al_title: ["Nombramiento de apoderados suplentes para el cuidado de menores", "Appointment of alternate attorney(s)-in-fact for the care of minor child(ren)"],
+  al_1: ["1. Quién firma y para quiénes.", "1. Who is signing, and for whom."],
+  al_1p: ["Soy la madre, el padre o el tutor legal del menor o los menores nombrados abajo. En un poder aparte, firmado el mismo día que este documento, nombré a la persona indicada abajo como apoderado(a) para su cuidado.", "I am the parent or legal guardian of the child or children named below. In a separate power of attorney, signed on the same day as this document, I appointed the person named below as attorney-in-fact for their care."],
+  al_first: ["Apoderado(a) nombrado(a) en ese poder", "Attorney-in-fact named in that power of attorney"],
+  al_2: ["2. Apoderados suplentes.", "2. Alternate attorney(s)-in-fact."],
+  al_2nd: ["Si esa persona no puede o no quiere actuar, nombro a la persona o las personas siguientes, en el orden en que aparecen, como apoderado(a) suplente, con la misma autoridad que di en ese poder. Hago este nombramiento conforme a N.D.C.C. § 30.1-26-04. No dura más de seis meses desde el día en que firmo y termina en la fecha escrita abajo.", "If that person is unable or unwilling to act, I appoint the following person or persons, in the order listed, as alternate attorney-in-fact, with the same authority I gave in that power of attorney. I make this appointment under N.D.C.C. § 30.1-26-04. It lasts no longer than six months from the day I sign and ends on the date written below."],
+  al_2mn: ["Si esa persona no puede o no quiere actuar, nombro a la persona o las personas siguientes, en el orden en que aparecen, como apoderado(a) suplente, con la misma autoridad que di en ese poder. Hago este nombramiento conforme a Minn. Stat. § 524.5-211. No dura más de un año desde el día en que firmo y termina en la fecha escrita abajo.", "If that person is unable or unwilling to act, I appoint the following person or persons, in the order listed, as alternate attorney-in-fact, with the same authority I gave in that power of attorney. I make this appointment under Minn. Stat. § 524.5-211. It lasts no longer than one year from the day I sign and ends on the date written below."],
+  al_ends: ["Este nombramiento termina el", "This appointment ends on"],
+  al_3: ["3. Cancelación.", "3. Revocation."],
+  al_3p: ["Puedo cancelar este nombramiento por escrito en cualquier momento. Conservo todos mis derechos como madre, padre o tutor.", "I may revoke this appointment in writing at any time. I keep all of my rights as a parent or guardian."],
   w_h: ["¿Qué quiere hacer?", "What would you like to do?"],
   w_new: ["Empezar un paquete nuevo", "Start a new packet"],
   w_new_h: ["Si empieza uno nuevo, se borran las respuestas que este dispositivo tiene guardadas.", "If you start a new one, the answers remembered on this device are erased."],
@@ -282,7 +305,7 @@ const T = {
   q_vehicle: ["¿Tiene un vehículo?", "Do you have a vehicle?"],
   q_vcount: ["¿Cuántos vehículos?", "How many vehicles?"],
   s2_h: ["La persona que cuidará a sus hijos", "The person who will care for your children"],
-  s2_p: ["Elija a un adulto en quien confíe por completo. Esta persona podrá tomar decisiones de escuela y de salud por sus hijos.", "Choose an adult you trust completely. This person will be able to make school and health decisions for your children."],
+  s2_p: ["Elija a un adulto en quien confíe por completo, de preferencia alguien que sus hijos ya conozcan y que esté de acuerdo en aceptar esta responsabilidad. Es todavía mejor si es ciudadano(a) de los Estados Unidos, por nacimiento o por naturalización, porque casi no corre riesgo de ser detenido(a) o deportado(a). Usted puede cancelar este poder por escrito en cualquier momento.", "Choose an adult you trust completely, preferably someone your children already know and who agrees to take on this responsibility. It is even better if they are a U.S. citizen, by birth or by naturalization, because they have little or no risk of being detained or deported themselves. You can cancel this power in writing at any time."],
   name: ["Nombre completo", "Full name"], addr: ["Dirección (calle y número)", "Street address"], city: ["Ciudad, estado y código postal", "City, state, and zip code"],
   phone: ["Teléfono", "Phone"], email: ["Correo electrónico", "Email"], dob: ["Fecha de nacimiento", "Date of birth"],
   q_cgstate: ["¿Dónde vive esta persona?", "Where does this person live?"], otherstate: ["Otro estado", "Another state"],
@@ -562,7 +585,7 @@ function fresh() {
     cg: { name: "", addr: "", city: "", phone: "", rel: "", state: "ND" }, scope: "all", scopeText: "", wantProp: "yes", propSame: "yes", prop: { name: "", addr: "", city: "" },
     me: { name: "", role: "parent", addr: "", city: "", phone: "", email: "", anum: "", cob: "" }, children: [blankChild()], ...blankExtra(),
     op: { name: "", why: "abroad", country: "", reason: "" }, sameOther: "yes", otherSign: "no", gdStart: "signing", mnPowers: "all", mnPow: {}, mnDurable: "yes", mnGifts: "no", mnAcct: "req", travelType: "any", tFrom: "", tTo: "", trip: { dest: "", leave: "", ret: "", how: "", stay: "" }, signDate: "", signCounty: "", signState: "",
-    travelSame: "yes", ta: { name: "", rel: "", dob: "", id: "", addr: "", phone: "" }, taCount: "1", taMore: [], end: "", endMN: "",
+    travelSame: "yes", ta: { name: "", rel: "", dob: "", id: "", addr: "", phone: "" }, taCount: "1", taMore: [], altCount: "0", alts: [], end: "", endMN: "",
     vehicles: [blankVehicle()], home: { landlord: "", rent: "", leaseEnd: "", wish: "" } };
 }
 let S = fresh();
@@ -594,6 +617,8 @@ function sync() {
   const base = fresh(); S.me = Object.assign(base.me, S.me); ["em", "money", "accts"].forEach(k => { S[k] = Object.assign(base[k], S[k] || {}); }); S.children = S.children.map(c => Object.assign(blankChild(), c)); // answers saved by an older version gain the newer questions
   const n = Math.min(12, Math.max(1, parseInt(S.kids, 10) || 1)); S.kids = String(n);
   while (S.children.length < n) S.children.push(blankChild()); S.children.length = n;
+  if (!Array.isArray(S.alts)) S.alts = []; const nb = Math.min(10, Math.max(0, parseInt(S.altCount, 10) || 0)); S.altCount = String(nb);
+  while (S.alts.length < nb) S.alts.push({ name: "", rel: "", addr: "", city: "", phone: "" }); S.alts.length = nb;
   if (!Array.isArray(S.taMore)) S.taMore = []; const na = Math.min(10, Math.max(1, parseInt(S.taCount, 10) || 1)); S.taCount = String(na);
   while (S.taMore.length < na - 1) S.taMore.push({ name: "", rel: "", dob: "", addr: "", phone: "" }); S.taMore.length = na - 1;
   const v = S.hasVehicle === "yes" ? Math.min(3, Math.max(1, parseInt(S.vcount, 10) || 1)) : 0;
@@ -662,7 +687,7 @@ function view() {
     return `<h1>${esc(t("k_h"))}</h1><div class="ack">${sec("k_share_h", (SEND_ANSWERS ? ["k_share1", "k_share1b"] : ["k_share1n"]).concat(["k_share2", "k_share3"], window.SITE ? ["k_share4"] : []))}${sec("k_not_h", ["k_not1", "k_not2", "k_not3"])}${sec("k_legal_h", ["k_legal1", "k_legal2", "k_legal3", "k_legal4"])}${sec("k_how_h", ["k_how1", "k_how2", "k_how3", "k_how4"])}${sec("k_dev_h", ["k_dev1", "k_dev2", "k_dev3", "k_dev4", "k_dev5"])}</div>
     <div class="q ackbox" data-speech="${esc(t("k_agree"))}"><div class="opts"><label><input type="checkbox" id="f-ack" data-c="ack"${S.ack ? " checked" : ""}>${esc(t("k_agree"))}</label></div></div>
     <div class="actions"><button class="btn ghost" id="b-back" type="button">${esc(t("back"))}</button><button class="btn" id="b-next" type="button"${S.ack ? "" : ' aria-disabled="true"'}>${esc(t("next"))}</button></div><div class="status" id="st0" role="status"></div>`; }
-  if (s === 0) return `<h1>${esc(t("s0_h"))}</h1><p>${esc(t("s0_p"))}</p><ul class="plain"><li>${esc(t("s0_li1"))}</li><li>${esc(t("s0_li2"))}</li><li>${esc(t("s0_li3"))}</li></ul><h2 class="sub">${esc(t("s0_docs_h"))}</h2><p class="muted">${esc(t("s0_docs_p"))}</p><ul class="plain check">${[1, 2, 10, 11, 12, 3, 4, 5, 6, 7, 8, 13, 9].map(i => `<li>${esc(t("s0_d" + i))}</li>`).join("")}</ul>
+  if (s === 0) return `<h1>${esc(t("s0_h"))}</h1><div class="note purpose"><strong>${esc(t("pp_h"))}</strong><ul class="plain"><li>${esc(t("pp_1"))}</li><li>${esc(t("pp_2"))}</li><li>${esc(t("pp_3"))}</li></ul></div><p>${esc(t("s0_p"))}</p><ul class="plain"><li>${esc(t("s0_li1"))}</li><li>${esc(t("s0_li2"))}</li><li>${esc(t("s0_li3"))}</li></ul><h2 class="sub">${esc(t("s0_docs_h"))}</h2><p class="muted">${esc(t("s0_docs_p"))}</p><ul class="plain check">${[1, 2, 10, 11, 12, 3, 4, 5, 6, 7, 8, 13, 9].map(i => `<li>${esc(t("s0_d" + i))}</li>`).join("")}</ul>
     <div class="q"><div class="opts"><label><input type="checkbox" id="f-remember" data-c="remember"${S.remember ? " checked" : ""}>${esc(t("remember"))}</label></div><span class="hint">${esc(t("remember_h"))}</span></div>
     <div class="actions"><button class="btn ghost" id="b-back" type="button">${esc(t("back"))}</button><button class="btn" id="b-next" type="button">${esc(t("start"))}</button></div>
     <div class="status" id="st0" role="status"></div>`;
@@ -678,6 +703,8 @@ function view() {
     ${grp(t("s2_h"), txt("cg.name", t("name")), txt("cg.rel", t("q_rel")))}
     ${grp(t("g_cgaddr"), txt("cg.addr", t("addr")), txt("cg.city", t("city")), txt("cg.phone", t("phone"), { type: "tel" }))}
     ${radio("cg.state", t("q_cgstate"), [["ND", "North Dakota"], ["MN", "Minnesota"], ["other", t("otherstate")]])}
+    ${txt("altCount", t("q_altcount"), { type: "number", attrs: ' min="0" max="10" inputmode="numeric" data-r="1"', hint: t("q_altcount_h") })}
+    ${S.alts.map((a, i) => grp(`${t("g_alt")} ${i + 1}`, txt(`alts.${i}.name`, t("name")), txt(`alts.${i}.rel`, t("q_rel")), txt(`alts.${i}.addr`, t("addr")), txt(`alts.${i}.city`, t("city")), txt(`alts.${i}.phone`, t("phone"), { type: "tel" }))).join("")}
     ${careStates().includes("ND") ? radio("scope", t("q_scope"), [["all", t("sc_all")], ["spec", t("sc_spec")]], t("q_scope_h")) + (S.scope === "spec" ? txt("scopeText", t("sc_text")) : "") : ""}
     ${radio("wantProp", t("q_prop"), YN(), t("q_prop_h"))}
     ${S.wantProp === "yes" ? radio("propSame", t("q_propsame"), YN()) : ""}
@@ -726,6 +753,7 @@ function view() {
   if ((S.rev | 0) < p.docs.length) { const d = p.docs[S.rev | 0], J = (...a) => a.filter(Boolean).join(", "), kids = S.children.map(c => J(c.name, fmtDate(c.dob))), ag = S.propSame === "yes" ? S.cg : S.prop;
     const R = { sum: [[t("r_you"), J(S.me.name, S.me.addr, S.me.city, S.me.phone)], [t("x_children"), kids.join(" · ")], [t("x_cg"), J(S.cg.name, S.cg.rel, S.cg.phone)], [t("q_anum"), S.me.anum], [t("q_lawyer"), J(S.em.lawyer, S.em.lawyerPhone)], [t("q_contact"), J(S.em.contact, S.em.contactPhone)], [t("g_money"), J(S.money.bank1, S.money.bank2)], [t("x_op"), S.children.length > 1 && S.sameOther === "no" ? S.children.map(c => c.opName).filter(Boolean).join(" · ") : S.op.name]]
         .concat(S.hasVehicle === "yes" ? S.vehicles.map((v, i) => [`${t("x_vehicle")} ${i + 1}`, J(v.desc, v.plate, v.vin, v.names)]) : []).concat(S.housing === "rent" ? [[t("x_landlord"), S.home.landlord]] : []),
+      alt: [[t("r_you"), S.me.name]].concat(S.children.map((c, i) => [`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))]), [[t("x_cg"), S.cg.name]], S.alts.filter(a => norm(a.name)).map((a, i) => [`${t("g_alt")} ${i + 1}`, J(a.name, a.rel, a.addr, a.city, a.phone)])),
       kid: S.children.flatMap((c, i) => [[`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))], [t("k_doctor"), J(c.doctor, c.doctorPhone)], [t("k_ins"), c.insurance], [t("k_allergy"), c.allergies], [t("k_meds"), c.meds], [t("k_school"), J(c.school, c.schoolContact)]]),
       ndm: [[t("r_you"), J(S.me.name, t(S.me.role === "guardian" ? "guardian" : "parent"))], [t("x_addr"), J(S.me.addr, S.me.city)]].concat(S.children.map((c, i) => [`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))]))
         .concat([[t("x_cg"), J(S.cg.name, S.cg.addr, S.cg.city)], [t("r_auth"), S.scope === "spec" ? S.scopeText : t("sc_all")], [t("r_until"), fmtDate(S.end)], [t("r_copies"), String(d.n)]]),
@@ -751,6 +779,8 @@ function plan() {
   docs.push({ type: "sum", tk: "d_sum", fix: 1, n: 1, title: t("d_sum"), desc: t("d_sum_d"), sig: 0 });
   docs.push({ type: "kid", tk: "d_kid", fix: 3, n: k, title: t("d_kid"), desc: t("d_kid_d"), sig: 0 });
   cs.forEach(st => docs.push(st === "ND" ? { type: "ndm", tk: "d_minor", fix: 3, n: copies, title: t("d_minor"), desc: t("d_minor_d"), sig: copies } : { type: "mnd", tk: "d_mnd", fix: 3, n: k, title: t("d_mnd"), desc: t("d_mnd_d"), sig: k }));
+  const nalt = S.alts.filter(a => norm(a.name)).length;
+  if (nalt) docs.push({ type: "alt", tk: "d_alt", fix: 2, n: cs.length, title: t("d_alt"), desc: t("d_alt_d"), sig: cs.length });
   if (S.wantProp === "yes") docs.push(S.state === "ND" ? { type: "ndp", tk: "d_gd", fix: 2, n: 1, title: t("d_gd"), desc: t("d_gd_d"), sig: 1 } : { type: "mnp", tk: "d_mnp", fix: 2, n: 1, title: t("d_mnp"), desc: t("d_mnp_d"), sig: 1 });
   const tc = consents().length; docs.push({ type: "trav", tk: "d_travel", fix: 4, n: tc, title: t("d_travel"), desc: t("d_travel_d"), sig: tc });
   if (cs.length > 1) notes.push(t("both_states")); if (S.cg.state === "other") notes.push(t("other_state"));
@@ -957,8 +987,8 @@ function put(page, s, x, y, max) { let v = norm(s), size = 10.5; if (!v) return;
 const EN = {};
 const b2 = v => { const k = norm(v); return k && EN[k] && EN[k].toLowerCase() !== k.toLowerCase() ? k + " / " + EN[k] : k; };
 function idPatterns() { // every name and address the family has typed, so they can be covered up inside free text
-  const names = S.taMore.map(a => a.name).concat([S.me.name, S.cg.name, S.prop.name, S.op.name, S.ta.name, S.home.landlord, S.em.lawyer, S.em.contact, S.money.bank1, S.money.bank2].concat(S.children.flatMap(c => [c.doctor, c.dentist, c.school, c.schoolContact]))).concat(S.children.flatMap(c => [c.name, c.opName]), S.vehicles.map(v => v.names));
-  const whole = S.taMore.map(a => a.addr).concat([S.me.addr, S.me.city, S.cg.addr, S.cg.city, S.prop.addr, S.prop.city, S.ta.addr, S.trip.stay, S.trip.dest].concat(S.children.map(c => c.pob)));
+  const names = S.taMore.map(a => a.name).concat(S.alts.map(a => a.name), [S.me.name, S.cg.name, S.prop.name, S.op.name, S.ta.name, S.home.landlord, S.em.lawyer, S.em.contact, S.money.bank1, S.money.bank2].concat(S.children.flatMap(c => [c.doctor, c.dentist, c.school, c.schoolContact]))).concat(S.children.flatMap(c => [c.name, c.opName]), S.vehicles.map(v => v.names));
+  const whole = S.taMore.map(a => a.addr).concat(S.alts.flatMap(a => [a.addr, a.city]), [S.me.addr, S.me.city, S.cg.addr, S.cg.city, S.prop.addr, S.prop.city, S.ta.addr, S.trip.stay, S.trip.dest].concat(S.children.map(c => c.pob)));
   const parts = new Set(); names.concat(whole).forEach(v => { v = norm(v); if (v.length >= 3) parts.add(v); });
   names.forEach(v => norm(v).split(/[\s,;]+/).forEach(w => { if (w.length >= 3 && !/^\d+$/.test(w)) parts.add(w); }));
   return [...parts].sort((x, y) => y.length - x.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")); }
@@ -967,7 +997,7 @@ function maskText(v, pats) { const held = []; const hide = m => { held.push(m); 
   if (pats.length) out = out.replace(new RegExp("(?<![\\p{L}\\p{N}])(" + pats.join("|") + ")(?![\\p{L}\\p{N}])", "giu"), hide);
   out = out.replace(/\d[\d\s().\-\/]{2,}\d|\d{3,}/g, hide); return { out, held }; }
 async function englishAnswers() { if (L === "en" || !SEND_ANSWERS) return;
-  const vals = [...new Set([S.cg.rel, S.ta.rel, S.petsDetail, S.scopeText, S.op.reason, S.op.country, S.home.rent, S.home.wish, S.trip.how].concat(S.vehicles.flatMap(v => [v.desc, v.keys]), S.children.flatMap(c => [c.allergies, c.meds, c.conditions, c.routine]), S.taMore.map(a => a.rel)).map(norm).filter(v => v && !EN[v]))];
+  const vals = [...new Set([S.cg.rel, S.ta.rel, S.petsDetail, S.scopeText, S.op.reason, S.op.country, S.home.rent, S.home.wish, S.trip.how].concat(S.vehicles.flatMap(v => [v.desc, v.keys]), S.children.flatMap(c => [c.allergies, c.meds, c.conditions, c.routine]), S.taMore.map(a => a.rel), S.alts.map(a => a.rel)).map(norm).filter(v => v && !EN[v]))];
   if (!vals.length) return; const pats = idPatterns(), masked = vals.map(v => maskText(v, pats)), send = masked.map((m, i) => i).filter(i => /\p{L}{2}/u.test(masked[i].out.replace(/\[\[\d+\]\]/g, "")));
   if (!send.length) return; const sample = window.claude && window.claude.use ? await window.claude.use("sample") : null; if (!sample) return;
   try { const out = await sample.json("Translate each string in this JSON array into plain English. Markers like [[1]] stand for private details that were removed: keep every marker exactly as it is, in a sensible place. If a string is already in English, return it unchanged. Reply with one JSON array of the same length and nothing else.\n\n" + JSON.stringify(send.map(i => masked[i].out)), { cache: false });
@@ -1000,6 +1030,7 @@ async function buildPacket() {
   if (S.em.lawyer || S.em.lawyerPhone || S.em.consulate || S.em.contact || S.em.contactPhone) { sec("x_em"); w.field(lab("q_lawyer"), J(S.em.lawyer, S.em.lawyerPhone)); w.field(lab("q_consulate"), S.em.consulate); w.field(lab("q_contact"), J(S.em.contact, S.em.contactPhone)); }
   sec("x_children"); S.children.forEach((c, i) => w.field(`${i + 1}. ${lab("x_namedob")}`, [c.name, fmtDate(c.dob)].filter(Boolean).join("   ")));
   sec("x_cg"); w.field(lab("x_name"), S.cg.name); w.field(lab("x_rel"), b2(S.cg.rel)); w.field(lab("x_addr"), J(S.cg.addr, S.cg.city)); w.field(lab("x_phone"), S.cg.phone);
+  S.alts.filter(a => norm(a.name)).forEach((a, i) => w.field(`${lab("g_alt")} ${i + 1}`, J(a.name, b2(a.rel), a.phone)));
   if (S.wantProp === "yes") { sec("x_prop"); w.field(lab("x_name"), agent.name); w.field(lab("x_addr"), J(agent.addr, agent.city)); }
   sec("x_op"); if (S.children.length > 1 && S.sameOther === "no") S.children.forEach((c, i) => w.field(`${i + 1}. ${c.name || ""}`, c.opName)); else w.field(lab("x_name"), S.op.name);
   if (S.op.why === "abroad") w.field(lab("x_country"), b2(S.op.country));
@@ -1039,6 +1070,21 @@ async function buildPacket() {
       put(p1, S.me.name, 160, 607, 286); put(p1, k.name, 192, 580, 256); put(p1, fmtDate(k.dob), 212, 554, 136); put(p1, S.cg.name, 147, 514, 262); put(p1, k.name, 339, 485, 190);
       if (S.endMN) { mark(p1, 90.5, 370); put(p1, fmtDate(S.endMN), 135, 374, 160); }
       put(p1, S.signCounty, 137, 651, 132); put(p2, sd, 103, 629, 98); put(p2, S.me.name, 302, 587, 240); put(p2, k.name, 322, 326, 202); put(p2, S.cg.name, 308, 231, 236); } }
+
+  // 2b. backup caregivers (ours): a short signed page per state, so the official children's forms stay exactly as published
+  const backups = S.alts.filter(a => norm(a.name));
+  if (backups.length) { explain("alt", "d_alt");
+    for (const st of p.cs) { w = new Writer(out, lab("al_title")); const h = (k, pre) => { w.gap(5); w.room(44); w.text((pre || "") + lab(k), { bold: true, after: 0 }); };
+      w.text(t("al_title"), { bold: true, size: 13, after: 0 }); if (L !== "en" && t("al_title") !== T.al_title[1]) { w.text(T.al_title[1], { bold: true, size: 11, after: 2 }); w.text(lab("c_ctrl"), { size: 9, after: 4 }); }
+      w.field(lab("c_state"), st === "MN" ? "Minnesota" : "North Dakota"); w.field(lab("c_county"), S.signCounty);
+      h("al_1"); w.para("al_1p"); w.field(lab("x_name"), S.me.name); w.field(lab("x_addr"), J(S.me.addr, S.me.city));
+      S.children.forEach((c, i) => w.field(`${lab("child")} ${i + 1}: ${lab("x_namedob")}`, [c.name, fmtDate(c.dob)].filter(Boolean).join("   ")));
+      w.field(lab("al_first"), S.cg.name);
+      h("al_2"); w.para(st === "MN" ? "al_2mn" : "al_2nd"); w.field(lab("al_ends"), fmtDate(st === "MN" ? S.endMN : S.end));
+      backups.forEach((a, i) => { w.gap(3); w.room(96); w.text(`${lab("g_alt")} ${i + 1}`, { bold: true, after: 0 }); w.field(lab("c_full"), a.name); w.field(lab("c_rel"), b2(a.rel)); w.field(lab("x_addr"), J(a.addr, a.city)); w.field(lab("c_tel"), a.phone); });
+      h("al_3"); w.para("al_3p");
+      w.room(170); h("c_A", "A. "); w.para("c_Ap"); w.field(lab("c_date"), ""); w.field(lab("c_sig"), ""); w.field(lab("c_print"), S.me.name);
+      w.room(150); h("c_N", "B. "); w.para("c_Np"); w.field(lab("c_date"), ""); w.field(lab("c_Nn"), ""); w.field(lab("c_Ns"), ""); w.field(lab("c_Ne"), ""); } }
 
   // 3. official ND General Durable Power of Attorney
   if (S.state === "ND" && S.wantProp === "yes") { explain("ndp", "d_gd"); const src = await PDFDocument.load(await getForm("nd-gdpoa.pdf"));
