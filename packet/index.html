@@ -106,6 +106,7 @@ button.btn.danger { border-color: var(--danger); color: var(--danger); backgroun
 button.btn:disabled { opacity: .55; cursor: wait; }
 .note { background: var(--soft); border-radius: 10px; padding: 12px 14px; font-size: .95rem; }
 .warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 12px 14px; font-size: .95rem; }
+ul.check { list-style: none; padding-left: 0; } ul.check li { position: relative; padding-left: 30px; } ul.check li::before { content: ""; position: absolute; left: 0; top: 3px; width: 17px; height: 17px; border: 2.5px solid var(--ink); border-radius: 3px; background: var(--surface); box-shadow: 2px 2px 0 var(--orange); }
 ul.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
 .doc { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .doc:first-of-type { border-top: 0; }
@@ -238,7 +239,18 @@ const T = {
   step: ["Paso", "Step"], of: ["de", "of"],
   next: ["Continuar", "Continue"], back: ["Atrás", "Back"],
   yes: ["Sí", "Yes"], no: ["No", "No"], notsure: ["No sé", "Not sure"],
-  s0_h: ["Prepare los papeles de su familia", "Get your family's papers ready"],
+  s0_h: ["Reúna su información", "Gather your information"],
+  s0_docs_h: ["Documentos que conviene tener a la mano", "Documents that help to have on hand"],
+  s0_docs_p: ["No necesita tenerlos todos. Sirven para copiar nombres, fechas y números sin errores. Lo que no tenga o no aplique, puede dejarlo en blanco.", "You do not need all of them. They help you copy names, dates, and numbers without mistakes. Anything you do not have, or that does not apply, you can leave blank."],
+  s0_d1: ["Actas de nacimiento de sus hijos: nombre completo, fecha y lugar de nacimiento de cada uno.", "Your children's birth certificates: each child's full name, date of birth, and place of birth."],
+  s0_d2: ["Pasaportes de sus hijos, si tienen: número y país.", "Your children's passports, if they have them: number and country."],
+  s0_d3: ["Su propia identificación, y su dirección, teléfono y correo electrónico.", "Your own ID, and your address, phone number, and email."],
+  s0_d4: ["Los datos de la persona que cuidará a sus hijos: nombre completo como aparece en su identificación, dirección y teléfono.", "Details for the person who will care for your children: full name as it appears on their ID, address, and phone number."],
+  s0_d5: ["Si otra persona manejará su dinero y sus cosas: su nombre completo y su dirección.", "If a different person will handle your money and belongings: their full name and address."],
+  s0_d6: ["El nombre completo del otro padre o madre de sus hijos y el país donde vive.", "The full name of your children's other parent and the country where they live."],
+  s0_d7: ["Si tiene vehículo: el título, la tarjeta de registro y la tarjeta del seguro (año, marca, modelo, placa, número VIN y los nombres que aparecen en el título).", "If you have a vehicle: the title, the registration card, and the insurance card (year, make, model, license plate, VIN number, and the names on the title)."],
+  s0_d8: ["Si renta su vivienda: el contrato de renta (nombre y teléfono del dueño o administrador, renta mensual y fecha en que termina el contrato).", "If you rent your home: the lease (the landlord's or manager's name and phone, the monthly rent, and the date the lease ends)."],
+  s0_d9: ["Si otro adulto viajaría con sus hijos: su nombre completo, fecha de nacimiento, dirección, teléfono y número de pasaporte o identificación.", "If another adult would travel with your children: their full name, date of birth, address, phone number, and passport or ID number."],
   s0_p: ["Responda unas preguntas y esta herramienta arma su paquete: los formularios oficiales ya llenos con su información, listos para imprimir y firmar ante un notario.", "Answer a few questions and this tool builds your packet: the official forms already filled in with your information, ready to print and sign before a notary."],
   s0_li1: ["Toma de 15 a 20 minutos. Puede guardar y terminar después.", "It takes 15 to 20 minutes. You can save and finish later."],
   s0_li2: ["No se firma nada aquí. Las firmas se hacen en papel, frente al notario.", "Nothing is signed here. Signatures happen on paper, in front of the notary."],
@@ -602,7 +614,7 @@ function view() {
     return `<h1>${esc(t("k_h"))}</h1><div class="ack">${sec("k_share_h", (SEND_ANSWERS ? ["k_share1", "k_share1b"] : ["k_share1n"]).concat(["k_share2", "k_share3"], window.SITE ? ["k_share4"] : []))}${sec("k_not_h", ["k_not1", "k_not2", "k_not3"])}${sec("k_legal_h", ["k_legal1", "k_legal2", "k_legal3", "k_legal4"])}${sec("k_how_h", ["k_how1", "k_how2", "k_how3", "k_how4"])}${sec("k_dev_h", ["k_dev1", "k_dev2", "k_dev3", "k_dev4", "k_dev5"])}</div>
     <div class="q ackbox" data-speech="${esc(t("k_agree"))}"><div class="opts"><label><input type="checkbox" id="f-ack" data-c="ack"${S.ack ? " checked" : ""}>${esc(t("k_agree"))}</label></div></div>
     <div class="actions"><button class="btn ghost" id="b-back" type="button">${esc(t("back"))}</button><button class="btn" id="b-next" type="button"${S.ack ? "" : ' aria-disabled="true"'}>${esc(t("next"))}</button></div><div class="status" id="st0" role="status"></div>`; }
-  if (s === 0) return `<h1>${esc(t("s0_h"))}</h1><p>${esc(t("s0_p"))}</p><ul class="plain"><li>${esc(t("s0_li1"))}</li><li>${esc(t("s0_li2"))}</li><li>${esc(t("s0_li3"))}</li></ul>
+  if (s === 0) return `<h1>${esc(t("s0_h"))}</h1><p>${esc(t("s0_p"))}</p><ul class="plain"><li>${esc(t("s0_li1"))}</li><li>${esc(t("s0_li2"))}</li><li>${esc(t("s0_li3"))}</li></ul><h2 class="sub">${esc(t("s0_docs_h"))}</h2><p class="muted">${esc(t("s0_docs_p"))}</p><ul class="plain check">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<li>${esc(t("s0_d" + i))}</li>`).join("")}</ul>
     <div class="q"><div class="opts"><label><input type="checkbox" id="f-remember" data-c="remember"${S.remember ? " checked" : ""}>${esc(t("remember"))}</label></div><span class="hint">${esc(t("remember_h"))}</span></div>
     <div class="actions"><button class="btn ghost" id="b-back" type="button">${esc(t("back"))}</button><button class="btn" id="b-next" type="button">${esc(t("start"))}</button></div>
     <div class="status" id="st0" role="status"></div>`;
@@ -788,7 +800,7 @@ function stopReading() { readRun++; if (reading) { getTts().then(ns => { try { n
 function pageLines() { const out = []; const h = $("#main h1"); const intro = $("#main h1 + p"); const eb = $("#main .eyebrow"), i2 = $("#intro");
   if (h) out.push({ text: h.textContent + ". " + (intro ? intro.textContent : "") });
   const gt = $("#main .gt"); if (eb) out.push({ text: eb.textContent + ". " + (i2 ? i2.textContent + " " : "") + (gt ? gt.textContent + "." : "") });
-  document.querySelectorAll("#main .q[data-speech], #main .rv [data-speech], #main .ack h2, #main .doc, #main .warn, #main .note, #main ul.plain li").forEach(el => out.push({ text: el.dataset.speech || el.textContent, id: el.id || undefined }));
+  document.querySelectorAll("#main .q[data-speech], #main .rv [data-speech], #main .ack h2, #main h2.sub, #main h2.sub + p, #main .doc, #main .warn, #main .note, #main ul.plain li").forEach(el => out.push({ text: el.dataset.speech || el.textContent, id: el.id || undefined }));
   return out.filter(l => l.text && l.text.trim()); }
 async function showVoices() { const box = $("#voicelist"); const ns = await getTts();
   if (!box) return; if (!ns) return;
