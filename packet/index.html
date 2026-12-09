@@ -186,7 +186,7 @@ h1, h2.gt, .brand, button.btn, .langbtn, .cheer strong { font-weight: 400; } h1 
 /* glove and lantern orange, from the nisse art */
 :root { --orange: #ec8b21; --flame: #ea9036; --green: #b9d25f; }
 input:focus-visible, select:focus-visible, button:focus-visible, textarea:focus-visible { outline-color: var(--orange); }
-.rail .dot.now { background: var(--green); box-shadow: 3px 3px 0 var(--ink); } .opts label:has(input:checked) { box-shadow: 3px 3px 0 var(--green); } .langbtn:hover { box-shadow: 3px 3px 0 var(--orange); background: var(--lime); border-color: var(--ink); } .langbtn.on { box-shadow: 3px 3px 0 var(--green); } .opts label:hover { box-shadow: 3px 3px 0 var(--orange); } .opts label:has(input:checked):hover { box-shadow: 3px 3px 0 var(--green); }
+.rail .dot.now { background: var(--green); box-shadow: 3px 3px 0 var(--ink); } .opts label:has(input:checked) { box-shadow: 3px 3px 0 var(--green); } .langbtn:hover { box-shadow: 3px 3px 0 var(--orange); background: var(--lime); border-color: var(--ink); } .langbtn.on { box-shadow: 3px 3px 0 var(--green); } .langbtn.busy { background: var(--lime); border-color: var(--ink); box-shadow: 3px 3px 0 var(--orange); cursor: progress; } #langst:not(:empty) { background: var(--lav); border: 2px solid var(--ink); border-radius: 4px; padding: 8px 12px; font-weight: 700; } .opts label:hover { box-shadow: 3px 3px 0 var(--orange); } .opts label:has(input:checked):hover { box-shadow: 3px 3px 0 var(--green); }
 .cheer i { background: var(--orange); } .cheer i:nth-of-type(3n) { background: var(--bg); } .cheer i:nth-of-type(3n+1) { background: var(--flame); }
 .pilot { background: var(--green); } button.btn:hover { box-shadow: 5px 5px 0 var(--orange); } .prog .bar i { background: repeating-linear-gradient(135deg, var(--ink) 0 12px, var(--orange) 12px 16px, var(--ink) 16px 28px); }
 </style>
@@ -482,7 +482,7 @@ const T = {
   k_more: ["Más detalles", "More detail"],
   k_agree: ["Leí o escuché esta página. Entiendo qué información puede compartirse y que esto no es asesoría legal, y estoy de acuerdo en continuar.", "I have read or listened to this page. I understand what information may be shared and that this is not legal advice, and I agree to continue."],
   k_need: ["Marque la casilla para continuar.", "Check the box to continue."],
-  l_h: ["Elija su idioma", "Choose your language"], l_other: ["Otro idioma", "Another language"], l_wait: ["Los idiomas marcados con ◦ se traducen automáticamente y tardan un momento la primera vez.", "Languages marked with ◦ are translated automatically and take a moment the first time."],
+  l_h: ["Elija su idioma", "Choose your language"], l_other: ["Otro idioma", "Another language"], l_wait: ["Los idiomas marcados con ◦ se traducen automáticamente. La primera vez tarda uno o dos minutos; deje esta página abierta y mire el porcentaje en el botón.", "Languages marked with ◦ are translated automatically. The first time takes one to two minutes; keep this page open and watch the percentage on the button."],
   a_h: ["¿Quiere escuchar las preguntas?", "Would you like to hear the questions?"], a_p: ["Puede cambiarlo en cualquier momento con los botones de arriba de cada pregunta.", "You can change this at any time with the buttons above each question."], a_try: ["Probar la voz", "Try the voice"],
   done_pct: ["completado", "complete"], ch_step: ["¡Paso completo!", "Step complete!"],
   ch1: ["Buen comienzo. Cada respuesta protege a su familia.", "A good start. Every answer protects your family."], ch2: ["Ya eligió quién cuidará a sus hijos. Ese es el paso más importante.", "You have chosen who will care for your children. That is the most important step."],
@@ -636,12 +636,14 @@ async function setLang(code, name, adv) { const st = $("#langst"); st.textConten
       if (!sample) { st.textContent = "Automatic translation is not available in this view. / La traducción automática no está disponible en esta vista."; st.classList.add("err"); render(true); return; }
       const keys = Object.keys(T), tr = {}; try {
         const chunks = []; for (let i = 0; i < keys.length; i += 25) { const c = {}; keys.slice(i, i + 25).forEach(k => c[k] = T[k][1]); chunks.push(c); }
-        let done = 0, next = 0; st.textContent = `${name}: 0%`;
+        let done = 0, next = 0; const btnEl = document.querySelector(`.langbtn[data-setlang="${code}"]`), btnTxt = btnEl ? btnEl.textContent : "";
+        const show = pct => { st.textContent = `${name}: ${pct}% · Translating, please wait one to two minutes. / Traduciendo, espere uno o dos minutos.`; if (btnEl && btnEl.isConnected) { btnEl.classList.add("busy"); btnEl.textContent = `${btnTxt.replace(" ◦", "")} … ${pct}%`; } };
+        show(0); try { st.scrollIntoView({ block: "nearest" }); } catch (x) {}
         const work = async () => { while (next < chunks.length) { const chunk = chunks[next++];
             let out = null; for (let tries = 0; tries < 3 && !out; tries++) { try { out = await sample.json(`You are translating the interface of a free tool that helps immigrant parents prepare family emergency papers (powers of attorney for their children and property, and a travel consent) in case a parent is detained or deported. Translate every value of the JSON object below from English into ${name}. Use plain, warm, everyday words that a person with little schooling would understand. Keep every key exactly as it is. Leave these unchanged: North Dakota, Minnesota, PDF, VIN, LawHelpMN, Grand Forks, example names, example addresses, and the official names of forms. ${GLOSS} Reply with one JSON object only, with the same keys.\n\n` + JSON.stringify(chunk)); } catch (e) { if (tries === 2) throw e; } }
             if (out && typeof out === "object") Object.keys(chunk).forEach(k => { if (typeof out[k] === "string" && out[k].trim()) tr[k] = out[k]; });
-            st.textContent = `${name}: ${Math.round(100 * ++done / chunks.length)}%`; } };
-        await Promise.all(Array.from({ length: 5 }, work));
+            show(Math.round(100 * ++done / chunks.length)); } };
+        await Promise.all(Array.from({ length: 8 }, work));
       } catch (e) { st.textContent = "Could not translate. / No se pudo traducir."; st.classList.add("err"); render(true); return; }
       TR[code] = tr; try { localStorage.setItem(KEY + "-tr10-" + code, JSON.stringify({ name, tr })); } catch (e) {} st.textContent = ""; } }
   L = code; LNAME = name; try { localStorage.setItem(KEY + "-lang", L); } catch (e) {} if (adv && S.step === 0 && (S.i0 | 0) === 0) { S.i0 = 1; render(); } else render(true); }
