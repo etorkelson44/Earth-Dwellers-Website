@@ -306,7 +306,47 @@ const T = {
   q_travel: ["¿Quién viajaría con sus hijos?", "Who would travel with your children?"], t_same: ["La misma persona que los cuidará", "The same person who will care for them"], t_other: ["Otra persona", "Someone else"],
   q_end: ["¿Hasta qué fecha quiere que dure el poder para el cuidado de sus hijos?", "Until what date should the power of attorney for your children last?"],
   q_end_h: ["La ley de Dakota del Norte permite seis meses como máximo desde el día en que firma. Ya pusimos una fecha segura; puede cambiarla.", "North Dakota law allows six months at most from the day you sign. We filled in a safe date; you can change it."],
-  s5_h: ["Vehículo y vivienda", "Vehicle and housing"],
+  s5_h: ["Vehículo, vivienda y dinero", "Vehicle, housing, and money"],
+  opt_h: ["Opcional. Si no lo sabe o no aplica, déjelo en blanco.", "Optional. If you do not know it, or it does not apply, leave it blank."],
+  g_imm: ["Sus datos de inmigración (opcional)", "Your immigration details (optional)"],
+  q_anum: ["Su número A, si tiene uno", "Your A-number, if you have one"],
+  q_anum_h: ["Opcional. Es un número que empieza con la letra A y aparece en sus papeles de inmigración. Sirve para que su familia pueda encontrarlo(a) si es detenido(a). Se queda en este dispositivo y solo se imprime en la hoja de la familia.", "Optional. It is a number that starts with the letter A and appears on your immigration papers. It helps your family find you if you are detained. It stays on this device and prints only on the family sheet."],
+  q_cob: ["Su país de nacimiento", "Your country of birth"],
+  q_cob_h: ["Opcional. Junto con el número A, es lo que pide el buscador de personas detenidas en internet.", "Optional. Together with the A-number, it is what the online detainee locator asks for."],
+  g_legal: ["Ayuda legal y consulado (opcional)", "Legal help and consulate (optional)"],
+  q_lawyer: ["Abogado de inmigración u oficina de ayuda legal", "Immigration lawyer or legal aid office"],
+  q_consulate: ["Consulado de su país más cercano: ciudad y teléfono", "Your country's nearest consulate: city and phone"],
+  g_contact: ["Contacto de emergencia (opcional)", "Emergency contact (optional)"],
+  q_contact: ["Nombre de un contacto de emergencia", "Name of an emergency contact"],
+  q_contact_h: ["Opcional. Alguien de confianza que no viva con usted, a quien la persona encargada pueda llamar.", "Optional. Someone you trust who does not live with you, whom the caregiver can call."],
+  g_care: ["médico, dentista y seguro (opcional)", "doctor, dentist, and insurance (optional)"],
+  k_doctor: ["Médico o clínica", "Doctor or clinic"], k_doctorph: ["Teléfono del médico o la clínica", "Doctor's or clinic's phone"], k_dentist: ["Dentista: nombre y teléfono", "Dentist: name and phone"],
+  k_ins: ["Seguro médico o Medicaid: plan y número", "Health insurance or Medicaid: plan and ID number"], k_ins_h: ["Opcional. Cópielo de la tarjeta del seguro.", "Optional. Copy it from the insurance card."],
+  g_health: ["salud (opcional)", "health (optional)"],
+  k_allergy: ["Alergias", "Allergies"], k_meds: ["Medicinas que toma y cuánto", "Medicines and doses"], k_cond: ["Condiciones de salud o necesidades especiales", "Health conditions or special needs"],
+  k_none_h: ["Opcional. Si no tiene, escriba «ninguna» o déjelo en blanco.", "Optional. If there are none, write “none” or leave it blank."],
+  g_school: ["escuela y rutina (opcional)", "school and routine (optional)"],
+  k_school: ["Escuela o guardería: nombre y teléfono", "School or daycare: name and phone"], k_schoolc: ["Maestro(a) o contacto en la escuela", "Teacher or contact at the school"],
+  k_routine: ["Rutina y cosas importantes que debe saber quien lo(a) cuide", "Routine and important things the caregiver should know"], k_routine_h: ["Opcional. Por ejemplo: hora de dormir, comidas, miedos, lo que lo(a) calma.", "Optional. For example: bedtime, foods, fears, what comforts them."],
+  g_money: ["Bancos y cuentas (opcional)", "Banks and accounts (optional)"],
+  m_bank: ["Banco o cooperativa", "Bank or credit union"], m_acct: ["Tipo de cuenta y los últimos 4 números", "Type of account and the last 4 digits"],
+  m_acct_h: ["Opcional. Por seguridad, escriba solo los últimos 4 números, no el número completo. Por ejemplo: cheques, 1234.", "Optional. To stay safe, write only the last 4 digits, not the whole number. For example: checking, 1234."],
+  g_money2: ["Tarjetas, papeles del banco y pagos (opcional)", "Cards, bank papers, and bills (optional)"],
+  m_where: ["Dónde guarda sus tarjetas, chequeras y papeles del banco", "Where you keep your cards, checkbooks, and bank papers"],
+  m_bills: ["Pagos que hay que seguir haciendo", "Bills that must keep being paid"], m_bills_h: ["Opcional. Por ejemplo: renta, luz, teléfono, seguro del carro, y qué día se pagan.", "Optional. For example: rent, electricity, phone, car insurance, and what day each is due."],
+  g_accts: ["Cuentas importantes en internet (opcional)", "Important online accounts (optional)"],
+  a_acct: ["Cuenta importante", "Important account"], a_acct_h: ["Opcional. Escriba qué es y el usuario o correo con que entra. Por ejemplo: correo electrónico, portal de la escuela, banco. NO escriba la contraseña.", "Optional. Write what it is and the username or email you sign in with. For example: email, school portal, bank. Do NOT write the password."],
+  a_pw: ["Dónde están guardadas sus contraseñas", "Where your passwords are kept"], a_pw_h: ["Opcional. Por ejemplo: una libreta en cierto lugar, o una aplicación de contraseñas. No escriba aquí las contraseñas.", "Optional. For example: a notebook in a certain place, or a password app. Do not write the passwords themselves here."],
+  d_kid: ["Hoja de información de cada menor", "Child information sheets"], d_kid_d: ["Una hoja por cada menor para la persona encargada: médico, seguro, alergias, medicinas, escuela y rutina. No se firma.", "One sheet for each child, for the caregiver: doctor, insurance, allergies, medicines, school, and routine. Not signed."],
+  e_kid_what: ["Una hoja por cada menor con lo que la persona encargada necesita saber para cuidarlo(a): médico, dentista, seguro, alergias, medicinas, escuela y rutina.", "One sheet for each child with what the caregiver needs to know to care for them: doctor, dentist, insurance, allergies, medicines, school, and routine."],
+  e_kid_why: ["Si usted no está, la persona encargada tiene que poder llevar a su hijo(a) al médico, darle sus medicinas y hablar con la escuela desde el primer día.", "If you are not there, the caregiver must be able to take your child to the doctor, give their medicines, and talk with the school from the first day."],
+  e_kid_how: ["No se firma y no va a ninguna oficina. Revise que todo esté correcto, escriba a mano lo que falte en las líneas en blanco y entréguela a la persona encargada.", "It is not signed and does not go to any office. Check that everything is correct, write anything missing by hand on the blank lines, and give it to the caregiver."],
+  x_care: ["Médico, dentista y seguro", "Doctor, dentist, and insurance"], x_health: ["Salud", "Health"], x_school: ["Escuela y rutina", "School and routine"], x_money: ["Bancos y cuentas", "Banks and accounts"], x_accts: ["Cuentas importantes en internet", "Important online accounts"],
+  x_em: ["Contactos legales y de emergencia", "Legal and emergency contacts"], x_kid_title: ["Hoja de información: menor", "Information sheet: child"], x_kid_more: ["Otras notas", "Other notes"],
+  s0_d10: ["Sus papeles de inmigración, si tiene: ahí aparece su número A.", "Your immigration papers, if you have them: your A-number is on them."],
+  s0_d11: ["Para cada hijo: la tarjeta del seguro médico, y el nombre y teléfono de su médico, su dentista y su escuela.", "For each child: the health insurance card, and the name and phone number of their doctor, dentist, and school."],
+  s0_d12: ["Una lista de sus medicinas y alergias, si tienen.", "A list of their medicines and allergies, if they have any."],
+  s0_d13: ["El nombre de su banco y los últimos 4 números de sus cuentas. No necesita los números completos ni contraseñas.", "The name of your bank and the last 4 digits of your accounts. You do not need full numbers or passwords."],
   vehicle: ["Vehículo", "Vehicle"], v_desc: ["Año, marca, modelo y color", "Year, make, model, and color"], v_plate: ["Placa y estado", "License plate and state"], v_vin: ["Número VIN", "VIN number"],
   v_title: ["¿Tiene el título del vehículo en la mano?", "Do you have the vehicle title in hand?"], v_names: ["¿Qué nombres aparecen (o cree que aparecen) en el título?", "Whose names are (or do you think are) on the title?"],
   v_reg: ["¿Tiene la tarjeta de registro vigente?", "Do you have a current registration card?"], v_ins: ["¿Tiene seguro del vehículo vigente?", "Do you have current vehicle insurance?"], v_keys: ["¿Dónde están las llaves?", "Where are the keys?"],
@@ -354,13 +394,13 @@ const T = {
   k_share1n: ["Sus respuestas nunca se envían a ningún servicio. Se imprimen en los formularios tal como usted las escribe, así que escriba en inglés lo que pueda, o pida ayuda para hacerlo.", "Your answers are never sent to any service. They print on the forms exactly as you type them, so write in English where you can, or ask someone to help you."],
   foot_n: ["Esto es información legal, no asesoría legal, y no fue preparado por un abogado. Sus respuestas se quedan en este dispositivo: esta herramienta no las envía a ningún servicio.", "This is legal information, not legal advice, and it was not prepared by a lawyer. Your answers stay on this device: this tool does not send them to any service."],
   k_share_h: ["Qué información puede salir de este dispositivo", "What information may leave this device"],
-  k_share1: ["Si usted escribe en un idioma que no es inglés, solo estas respuestas se envían a Claude, un servicio de inteligencia artificial de la empresa Anthropic, para traducirlas al inglés: la relación de una persona con sus hijos, la nota sobre sus mascotas, los poderes específicos que usted escriba, la razón por la que el otro padre o madre no firma y el país donde vive, la descripción del vehículo, dónde están las llaves, la renta y sus deseos sobre la vivienda, y el medio de transporte de un viaje. Así una escuela, una clínica o un notario puede leer sus formularios.", "If you write in a language other than English, only these answers are sent to Claude, an artificial intelligence service from the company Anthropic, to be translated into English: a person's relationship to your children, the note about your pets, any specific powers you write, the reason the other parent is not signing and the country where they live, the vehicle description, where the keys are, the rent and your wishes about your home, and the transportation for a trip. This is so a school, a clinic, or a notary can read your forms."],
+  k_share1: ["Si usted escribe en un idioma que no es inglés, solo estas respuestas se envían a Claude, un servicio de inteligencia artificial de la empresa Anthropic, para traducirlas al inglés: la relación de una persona con sus hijos, la nota sobre sus mascotas, los poderes específicos que usted escriba, la razón por la que el otro padre o madre no firma y el país donde vive, la descripción del vehículo, dónde están las llaves, la renta y sus deseos sobre la vivienda, el medio de transporte de un viaje, y las notas de cada hijo sobre alergias, medicinas, condiciones de salud y rutina. Así una escuela, una clínica o un notario puede leer sus formularios.", "If you write in a language other than English, only these answers are sent to Claude, an artificial intelligence service from the company Anthropic, to be translated into English: a person's relationship to your children, the note about your pets, any specific powers you write, the reason the other parent is not signing and the country where they live, the vehicle description, where the keys are, the rent and your wishes about your home, the transportation for a trip, and each child's notes about allergies, medicines, health conditions, and routine. This is so a school, a clinic, or a notary can read your forms."],
   k_share1b: ["Antes de enviar esas respuestas, la herramienta tapa los nombres y las direcciones que usted ya escribió en otras preguntas, y cualquier teléfono, correo o número, y los vuelve a poner después, aquí en su dispositivo. Para mayor seguridad, no escriba en esas respuestas el nombre de ninguna otra persona.", "Before those answers are sent, the tool covers up the names and addresses you already typed in other questions, and any phone number, email, or number, and puts them back afterward, here on your device. To be safe, do not write any other person's name in those answers."],
   k_share4: ["Anthropic dice que borra el texto que recibe para traducir en un plazo de 30 días y que no lo usa para entrenar sus modelos.", "Anthropic says it deletes the text it receives for translation within 30 days and does not use it to train its models."],
   k_share2: ["Si elige un idioma con traducción automática, las preguntas de esta herramienta se envían a Claude para traducirlas. Sus respuestas no van con ellas.", "If you choose a language with automatic translation, this tool's questions are sent to Claude to be translated. Your answers do not go with them."],
   k_share3: ["Si usa la lectura en voz alta, el texto de las preguntas y de las explicaciones se envía al servicio de voz para leerlo. Sus respuestas no se leen en voz alta.", "If you use read-aloud, the text of the questions and explanations is sent to the voice service to be read. Your answers are not read aloud."],
   k_not_h: ["Lo que NUNCA se envía", "What is NEVER sent"],
-  k_not1: ["Nombres, fechas y lugares de nacimiento, direcciones, teléfonos, correos electrónicos, números de pasaporte o de identificación, placas, números VIN, el destino y la dirección de un viaje, y los datos del dueño de su vivienda. Esto se queda en su dispositivo y se imprime tal como usted lo escribe.", "Names, dates and places of birth, addresses, phone numbers, email addresses, passport or ID numbers, license plates, VIN numbers, a trip's destination and address, and your landlord's details. These stay on your device and print exactly as you type them."],
+  k_not1: ["Nombres, fechas y lugares de nacimiento, direcciones, teléfonos, correos electrónicos, números de pasaporte o de identificación, placas, números VIN, el destino y la dirección de un viaje, los datos del dueño de su vivienda, su número A y país de nacimiento, los datos de abogados, médicos, seguros y escuelas, y los datos de bancos y cuentas. Esto se queda en su dispositivo y se imprime tal como usted lo escribe.", "Names, dates and places of birth, addresses, phone numbers, email addresses, passport or ID numbers, license plates, VIN numbers, a trip's destination and address, your landlord's details, your A-number and country of birth, details of lawyers, doctors, insurance, and schools, and bank and account details. These stay on your device and print exactly as you type them."],
   k_not2: ["Su paquete terminado. Se arma en este dispositivo y se guarda solo donde usted lo descargue.", "Your finished packet. It is built on this device and saved only where you download it."],
   k_not3: ["Esta herramienta no guarda sus respuestas en ningún servidor. Nadie de nuestro grupo puede verlas.", "This tool does not store your answers on any server. No one in our group can see them."],
   k_legal_h: ["Esto no es asesoría legal", "This is not legal advice"],
@@ -393,7 +433,7 @@ const T = {
   r_ok: ["Está correcto", "This is correct"], r_fix: ["Corregir algo", "Fix something"], r_again: ["Revisar todo otra vez", "Review everything again"], r_blank: ["(en blanco)", "(blank)"],
   r_copies: ["Copias", "Copies"], r_auth: ["Autoridad que da", "Authority you give"], r_until: ["Dura hasta", "Lasts until"], r_start: ["Empieza", "Starts"], r_powers: ["Poderes", "Powers"], r_travel: ["Viajes permitidos", "Travel allowed"], r_adult: ["Adulto que viaja", "Traveling adult"], r_you: ["Usted", "You"],
   e_what: ["Qué es", "What it is"], e_why: ["Por qué lo necesita", "Why you need it"], e_how: ["Cómo se usa", "How to use it"],
-  e_sum_what: ["Una hoja con la información de su familia: contactos, hijos, vehículo y vivienda.", "A sheet with your family's information: contacts, children, vehicle, and housing."],
+  e_sum_what: ["Una hoja con la información de su familia: contactos, hijos, vehículo, vivienda, dinero y cuentas.", "A sheet with your family's information: contacts, children, vehicle, housing, money, and accounts."],
   e_sum_why: ["Si usted no está, la persona encargada necesita saber a quién llamar, dónde están las cosas y qué desea usted.", "If you are away, the caregiver needs to know who to call, where things are, and what you want."],
   e_sum_how: ["No se firma. Guárdela con el paquete en un lugar seguro y dé una copia a la persona encargada.", "It is not signed. Keep it with the packet in a safe place and give a copy to the caregiver."],
   e_ndm_what: ["El formulario oficial de los tribunales de Dakota del Norte que da a la persona encargada la autoridad para cuidar a sus hijos y tomar decisiones de escuela y de salud.", "The official North Dakota court form that gives the caregiver authority to care for your children and make school and health decisions."],
@@ -511,12 +551,13 @@ const t = k => L === "es" ? T[k][0] : L === "en" ? T[k][1] : (TR[L] && TR[L][k])
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* ---------- state ---------- */
-const blankChild = () => ({ name: "", dob: "", pob: "", passport: "", opName: "", opSigns: "no" });
+const blankChild = () => ({ name: "", dob: "", pob: "", passport: "", opName: "", opSigns: "no", doctor: "", doctorPhone: "", dentist: "", insurance: "", allergies: "", meds: "", conditions: "", school: "", schoolContact: "", routine: "" });
+const blankExtra = () => ({ em: { lawyer: "", lawyerPhone: "", consulate: "", contact: "", contactPhone: "" }, money: { bank1: "", acct1: "", bank2: "", acct2: "", where: "", bills: "" }, accts: { a1: "", a2: "", a3: "", pwWhere: "" } });
 const blankVehicle = () => ({ desc: "", plate: "", vin: "", title: "", names: "", reg: "", ins: "", keys: "" });
 function fresh() {
   return { v: 1, step: 0, i0: 0, ack: false, qi: 0, rev: 0, autoRead: "no", trAns: "yes", voice: "", rate: "1", remember: false, state: "ND", adults: "1", kids: "1", pets: "no", petsDetail: "", housing: "rent", hasVehicle: "no", vcount: "1",
     cg: { name: "", addr: "", city: "", phone: "", rel: "", state: "ND" }, scope: "all", scopeText: "", wantProp: "yes", propSame: "yes", prop: { name: "", addr: "", city: "" },
-    me: { name: "", role: "parent", addr: "", city: "", phone: "", email: "" }, children: [blankChild()],
+    me: { name: "", role: "parent", addr: "", city: "", phone: "", email: "", anum: "", cob: "" }, children: [blankChild()], ...blankExtra(),
     op: { name: "", why: "abroad", country: "", reason: "" }, sameOther: "yes", otherSign: "no", gdStart: "signing", mnPowers: "all", mnPow: {}, mnDurable: "yes", mnGifts: "no", mnAcct: "req", travelType: "any", tFrom: "", tTo: "", trip: { dest: "", leave: "", ret: "", how: "", stay: "" }, signDate: "", signCounty: "", signState: "",
     travelSame: "yes", ta: { name: "", rel: "", dob: "", id: "", addr: "", phone: "" }, end: "", endMN: "",
     vehicles: [blankVehicle()], home: { landlord: "", rent: "", leaseEnd: "", wish: "" } };
@@ -547,6 +588,7 @@ async function setLang(code, name, adv) { const st = $("#langst"); st.textConten
 
 function safeEnd() { const d = new Date(); d.setMonth(d.getMonth() + 6); d.setDate(d.getDate() - 2); return d.toISOString().slice(0, 10); }
 function sync() {
+  const base = fresh(); S.me = Object.assign(base.me, S.me); ["em", "money", "accts"].forEach(k => { S[k] = Object.assign(base[k], S[k] || {}); }); S.children = S.children.map(c => Object.assign(blankChild(), c)); // answers saved by an older version gain the newer questions
   const n = Math.min(12, Math.max(1, parseInt(S.kids, 10) || 1)); S.kids = String(n);
   while (S.children.length < n) S.children.push(blankChild()); S.children.length = n;
   const v = S.hasVehicle === "yes" ? Math.min(3, Math.max(1, parseInt(S.vcount, 10) || 1)) : 0;
@@ -614,7 +656,7 @@ function view() {
     return `<h1>${esc(t("k_h"))}</h1><div class="ack">${sec("k_share_h", (SEND_ANSWERS ? ["k_share1", "k_share1b"] : ["k_share1n"]).concat(["k_share2", "k_share3"], window.SITE ? ["k_share4"] : []))}${sec("k_not_h", ["k_not1", "k_not2", "k_not3"])}${sec("k_legal_h", ["k_legal1", "k_legal2", "k_legal3", "k_legal4"])}${sec("k_how_h", ["k_how1", "k_how2", "k_how3", "k_how4"])}${sec("k_dev_h", ["k_dev1", "k_dev2", "k_dev3", "k_dev4", "k_dev5"])}</div>
     <div class="q ackbox" data-speech="${esc(t("k_agree"))}"><div class="opts"><label><input type="checkbox" id="f-ack" data-c="ack"${S.ack ? " checked" : ""}>${esc(t("k_agree"))}</label></div></div>
     <div class="actions"><button class="btn ghost" id="b-back" type="button">${esc(t("back"))}</button><button class="btn" id="b-next" type="button"${S.ack ? "" : ' aria-disabled="true"'}>${esc(t("next"))}</button></div><div class="status" id="st0" role="status"></div>`; }
-  if (s === 0) return `<h1>${esc(t("s0_h"))}</h1><p>${esc(t("s0_p"))}</p><ul class="plain"><li>${esc(t("s0_li1"))}</li><li>${esc(t("s0_li2"))}</li><li>${esc(t("s0_li3"))}</li></ul><h2 class="sub">${esc(t("s0_docs_h"))}</h2><p class="muted">${esc(t("s0_docs_p"))}</p><ul class="plain check">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<li>${esc(t("s0_d" + i))}</li>`).join("")}</ul>
+  if (s === 0) return `<h1>${esc(t("s0_h"))}</h1><p>${esc(t("s0_p"))}</p><ul class="plain"><li>${esc(t("s0_li1"))}</li><li>${esc(t("s0_li2"))}</li><li>${esc(t("s0_li3"))}</li></ul><h2 class="sub">${esc(t("s0_docs_h"))}</h2><p class="muted">${esc(t("s0_docs_p"))}</p><ul class="plain check">${[1, 2, 10, 11, 12, 3, 4, 5, 6, 7, 8, 13, 9].map(i => `<li>${esc(t("s0_d" + i))}</li>`).join("")}</ul>
     <div class="q"><div class="opts"><label><input type="checkbox" id="f-remember" data-c="remember"${S.remember ? " checked" : ""}>${esc(t("remember"))}</label></div><span class="hint">${esc(t("remember_h"))}</span></div>
     <div class="actions"><button class="btn ghost" id="b-back" type="button">${esc(t("back"))}</button><button class="btn" id="b-next" type="button">${esc(t("start"))}</button></div>
     <div class="status" id="st0" role="status"></div>`;
@@ -641,7 +683,13 @@ function view() {
   if (s === 3) return `<h1>${esc(t("s3_h"))}</h1>
     ${grp(t("you"), txt("me.name", t("name")), radio("me.role", t("q_role"), [["parent", t("parent")], ["guardian", t("guardian")]]))}
     ${grp(t("g_myaddr"), txt("me.addr", t("addr")), txt("me.city", t("city")), txt("me.phone", t("phone"), { type: "tel" }), txt("me.email", t("email"), { type: "email" }))}
-    ${S.children.map((c, i) => grp(`${t("child")} ${i + 1}`, txt(`children.${i}.name`, t("name_legal")), txt(`children.${i}.dob`, t("dob"), { type: "date" }), txt(`children.${i}.pob`, t("pob")), txt(`children.${i}.passport`, t("passport")))).join("")}`;
+    ${grp(t("g_imm"), txt("me.anum", t("q_anum"), { hint: t("q_anum_h") }), txt("me.cob", t("q_cob"), { hint: t("q_cob_h") }))}
+    ${grp(t("g_legal"), txt("em.lawyer", t("q_lawyer"), { hint: t("opt_h") }), txt("em.lawyerPhone", t("phone"), { type: "tel", hint: t("opt_h") }), txt("em.consulate", t("q_consulate"), { hint: t("opt_h") }))}
+    ${grp(t("g_contact"), txt("em.contact", t("q_contact"), { hint: t("q_contact_h") }), txt("em.contactPhone", t("phone"), { type: "tel", hint: t("opt_h") }))}
+    ${S.children.map((c, i) => grp(`${t("child")} ${i + 1}`, txt(`children.${i}.name`, t("name_legal")), txt(`children.${i}.dob`, t("dob"), { type: "date" }), txt(`children.${i}.pob`, t("pob")), txt(`children.${i}.passport`, t("passport")))).join("")}
+    ${S.children.map((c, i) => grp(`${kidName(c, i)}: ${t("g_care")}`, txt(`children.${i}.doctor`, t("k_doctor"), { hint: t("opt_h") }), txt(`children.${i}.doctorPhone`, t("k_doctorph"), { type: "tel", hint: t("opt_h") }), txt(`children.${i}.dentist`, t("k_dentist"), { hint: t("opt_h") }), txt(`children.${i}.insurance`, t("k_ins"), { hint: t("k_ins_h") }))
+      + grp(`${kidName(c, i)}: ${t("g_health")}`, txt(`children.${i}.allergies`, t("k_allergy"), { hint: t("k_none_h") }), txt(`children.${i}.meds`, t("k_meds"), { hint: t("k_none_h") }), txt(`children.${i}.conditions`, t("k_cond"), { hint: t("k_none_h") }))
+      + grp(`${kidName(c, i)}: ${t("g_school")}`, txt(`children.${i}.school`, t("k_school"), { hint: t("opt_h") }), txt(`children.${i}.schoolContact`, t("k_schoolc"), { hint: t("opt_h") }), txt(`children.${i}.routine`, t("k_routine"), { hint: t("k_routine_h") }))).join("")}`;
   if (s === 4) { const many = S.children.length > 1 && S.sameOther === "no";
     return `<h1>${esc(t("s4_h"))}</h1>
     ${S.children.length > 1 ? radio("sameOther", t("q_same"), YN()) : ""}
@@ -662,11 +710,15 @@ function view() {
     return `<h1>${esc(t("s5_h"))}</h1>
     ${Array.from({ length: nv }, (_, i) => grp(`${t("vehicle")} ${i + 1}`, txt(`vehicles.${i}.desc`, t("v_desc")), txt(`vehicles.${i}.plate`, t("v_plate")), txt(`vehicles.${i}.vin`, t("v_vin")))
       + grp(`${t("vehicle")} ${i + 1}: ${t("g_vpapers")}`, radio(`vehicles.${i}.title`, t("v_title"), YNS()), txt(`vehicles.${i}.names`, t("v_names")), radio(`vehicles.${i}.reg`, t("v_reg"), YNS()), radio(`vehicles.${i}.ins`, t("v_ins"), YNS()), txt(`vehicles.${i}.keys`, t("v_keys")))).join("")}
-    ${rent ? grp(t("g_home"), txt("home.landlord", t("landlord")), txt("home.rent", t("rentamt")), txt("home.leaseEnd", t("leaseend")), txt("home.wish", t("h_wish"))) : ""}`; }
+    ${rent ? grp(t("g_home"), txt("home.landlord", t("landlord")), txt("home.rent", t("rentamt")), txt("home.leaseEnd", t("leaseend")), txt("home.wish", t("h_wish"))) : ""}
+    ${grp(t("g_money"), txt("money.bank1", t("m_bank") + " 1", { hint: t("opt_h") }), txt("money.acct1", t("m_acct"), { hint: t("m_acct_h") }), txt("money.bank2", t("m_bank") + " 2", { hint: t("opt_h") }), txt("money.acct2", t("m_acct"), { hint: t("m_acct_h") }))}
+    ${grp(t("g_money2"), txt("money.where", t("m_where"), { hint: t("opt_h") }), txt("money.bills", t("m_bills"), { hint: t("m_bills_h") }))}
+    ${grp(t("g_accts"), txt("accts.a1", t("a_acct") + " 1", { hint: t("a_acct_h") }), txt("accts.a2", t("a_acct") + " 2", { hint: t("a_acct_h") }), txt("accts.a3", t("a_acct") + " 3", { hint: t("a_acct_h") }), txt("accts.pwWhere", t("a_pw"), { hint: t("a_pw_h") }))}`; }
   const p = plan();
   if ((S.rev | 0) < p.docs.length) { const d = p.docs[S.rev | 0], J = (...a) => a.filter(Boolean).join(", "), kids = S.children.map(c => J(c.name, fmtDate(c.dob))), ag = S.propSame === "yes" ? S.cg : S.prop;
-    const R = { sum: [[t("r_you"), J(S.me.name, S.me.addr, S.me.city, S.me.phone)], [t("x_children"), kids.join(" · ")], [t("x_cg"), J(S.cg.name, S.cg.rel, S.cg.phone)], [t("x_op"), S.children.length > 1 && S.sameOther === "no" ? S.children.map(c => c.opName).filter(Boolean).join(" · ") : S.op.name]]
+    const R = { sum: [[t("r_you"), J(S.me.name, S.me.addr, S.me.city, S.me.phone)], [t("x_children"), kids.join(" · ")], [t("x_cg"), J(S.cg.name, S.cg.rel, S.cg.phone)], [t("q_anum"), S.me.anum], [t("q_lawyer"), J(S.em.lawyer, S.em.lawyerPhone)], [t("q_contact"), J(S.em.contact, S.em.contactPhone)], [t("g_money"), J(S.money.bank1, S.money.bank2)], [t("x_op"), S.children.length > 1 && S.sameOther === "no" ? S.children.map(c => c.opName).filter(Boolean).join(" · ") : S.op.name]]
         .concat(S.hasVehicle === "yes" ? S.vehicles.map((v, i) => [`${t("x_vehicle")} ${i + 1}`, J(v.desc, v.plate, v.vin, v.names)]) : []).concat(S.housing === "rent" ? [[t("x_landlord"), S.home.landlord]] : []),
+      kid: S.children.flatMap((c, i) => [[`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))], [t("k_doctor"), J(c.doctor, c.doctorPhone)], [t("k_ins"), c.insurance], [t("k_allergy"), c.allergies], [t("k_meds"), c.meds], [t("k_school"), J(c.school, c.schoolContact)]]),
       ndm: [[t("r_you"), J(S.me.name, t(S.me.role === "guardian" ? "guardian" : "parent"))], [t("x_addr"), J(S.me.addr, S.me.city)]].concat(S.children.map((c, i) => [`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))]))
         .concat([[t("x_cg"), J(S.cg.name, S.cg.addr, S.cg.city)], [t("r_auth"), S.scope === "spec" ? S.scopeText : t("sc_all")], [t("r_until"), fmtDate(S.end)], [t("r_copies"), String(d.n)]]),
       mnd: [[t("r_you"), S.me.name]].concat(S.children.map((c, i) => [`${t("child")} ${i + 1}`, J(c.name, fmtDate(c.dob))])).concat([[t("x_cg"), S.cg.name], [t("r_until"), fmtDate(S.endMN)], [t("r_copies"), String(d.n)]]),
@@ -689,6 +741,7 @@ function view() {
 function plan() {
   const cs = careStates(), k = S.children.length, copies = Math.ceil(k / 3), docs = [], notes = [], gather = [];
   docs.push({ type: "sum", tk: "d_sum", fix: 1, n: 1, title: t("d_sum"), desc: t("d_sum_d"), sig: 0 });
+  docs.push({ type: "kid", tk: "d_kid", fix: 3, n: k, title: t("d_kid"), desc: t("d_kid_d"), sig: 0 });
   cs.forEach(st => docs.push(st === "ND" ? { type: "ndm", tk: "d_minor", fix: 3, n: copies, title: t("d_minor"), desc: t("d_minor_d"), sig: copies } : { type: "mnd", tk: "d_mnd", fix: 3, n: k, title: t("d_mnd"), desc: t("d_mnd_d"), sig: k }));
   if (S.wantProp === "yes") docs.push(S.state === "ND" ? { type: "ndp", tk: "d_gd", fix: 2, n: 1, title: t("d_gd"), desc: t("d_gd_d"), sig: 1 } : { type: "mnp", tk: "d_mnp", fix: 2, n: 1, title: t("d_mnp"), desc: t("d_mnp_d"), sig: 1 });
   const tc = consents().length; docs.push({ type: "trav", tk: "d_travel", fix: 4, n: tc, title: t("d_travel"), desc: t("d_travel_d"), sig: tc });
@@ -891,7 +944,7 @@ function put(page, s, x, y, max) { let v = norm(s), size = 10.5; if (!v) return;
 const EN = {};
 const b2 = v => { const k = norm(v); return k && EN[k] && EN[k].toLowerCase() !== k.toLowerCase() ? k + " / " + EN[k] : k; };
 function idPatterns() { // every name and address the family has typed, so they can be covered up inside free text
-  const names = [S.me.name, S.cg.name, S.prop.name, S.op.name, S.ta.name, S.home.landlord].concat(S.children.flatMap(c => [c.name, c.opName]), S.vehicles.map(v => v.names));
+  const names = [S.me.name, S.cg.name, S.prop.name, S.op.name, S.ta.name, S.home.landlord, S.em.lawyer, S.em.contact, S.money.bank1, S.money.bank2].concat(S.children.flatMap(c => [c.doctor, c.dentist, c.school, c.schoolContact]), S.children.flatMap(c => [c.name, c.opName]), S.vehicles.map(v => v.names));
   const whole = [S.me.addr, S.me.city, S.cg.addr, S.cg.city, S.prop.addr, S.prop.city, S.ta.addr, S.trip.stay, S.trip.dest].concat(S.children.map(c => c.pob));
   const parts = new Set(); names.concat(whole).forEach(v => { v = norm(v); if (v.length >= 3) parts.add(v); });
   names.forEach(v => norm(v).split(/[\s,;]+/).forEach(w => { if (w.length >= 3 && !/^\d+$/.test(w)) parts.add(w); }));
@@ -901,7 +954,7 @@ function maskText(v, pats) { const held = []; const hide = m => { held.push(m); 
   if (pats.length) out = out.replace(new RegExp("(?<![\\p{L}\\p{N}])(" + pats.join("|") + ")(?![\\p{L}\\p{N}])", "giu"), hide);
   out = out.replace(/\d[\d\s().\-\/]{2,}\d|\d{3,}/g, hide); return { out, held }; }
 async function englishAnswers() { if (L === "en" || !SEND_ANSWERS) return;
-  const vals = [...new Set([S.cg.rel, S.ta.rel, S.petsDetail, S.scopeText, S.op.reason, S.op.country, S.home.rent, S.home.wish, S.trip.how].concat(S.vehicles.flatMap(v => [v.desc, v.keys])).map(norm).filter(v => v && !EN[v]))];
+  const vals = [...new Set([S.cg.rel, S.ta.rel, S.petsDetail, S.scopeText, S.op.reason, S.op.country, S.home.rent, S.home.wish, S.trip.how].concat(S.vehicles.flatMap(v => [v.desc, v.keys]), S.children.flatMap(c => [c.allergies, c.meds, c.conditions, c.routine])).map(norm).filter(v => v && !EN[v]))];
   if (!vals.length) return; const pats = idPatterns(), masked = vals.map(v => maskText(v, pats)), send = masked.map((m, i) => i).filter(i => /\p{L}{2}/u.test(masked[i].out.replace(/\[\[\d+\]\]/g, "")));
   if (!send.length) return; const sample = window.claude && window.claude.use ? await window.claude.use("sample") : null; if (!sample) return;
   try { const out = await sample.json("Translate each string in this JSON array into plain English. Markers like [[1]] stand for private details that were removed: keep every marker exactly as it is, in a sensible place. If a string is already in English, return it unchanged. Reply with one JSON array of the same length and nothing else.\n\n" + JSON.stringify(send.map(i => masked[i].out)), { cache: false });
@@ -930,6 +983,8 @@ async function buildPacket() {
   w.text(lab("x_fs_title"), { bold: true, size: 15, after: 2 }); w.text(lab("x_fs_sub"), { size: 9.5, after: 8 });
   const sec = k => { w.gap(6); w.room(40); w.text(typeof k === "string" && T[k] ? lab(k) : k, { bold: true, size: 11.5, after: 0 }); };
   sec("x_parent"); w.field(lab("x_name"), S.me.name); w.field(lab("x_addr"), J(S.me.addr, S.me.city)); w.field(lab("x_phone"), S.me.phone); w.field(lab("x_email"), S.me.email); w.field(lab("x_adults"), S.adults);
+  if (S.me.anum || S.me.cob) { w.field(lab("q_anum"), S.me.anum); w.field(lab("q_cob"), S.me.cob); }
+  if (S.em.lawyer || S.em.lawyerPhone || S.em.consulate || S.em.contact || S.em.contactPhone) { sec("x_em"); w.field(lab("q_lawyer"), J(S.em.lawyer, S.em.lawyerPhone)); w.field(lab("q_consulate"), S.em.consulate); w.field(lab("q_contact"), J(S.em.contact, S.em.contactPhone)); }
   sec("x_children"); S.children.forEach((c, i) => w.field(`${i + 1}. ${lab("x_namedob")}`, [c.name, fmtDate(c.dob)].filter(Boolean).join("   ")));
   sec("x_cg"); w.field(lab("x_name"), S.cg.name); w.field(lab("x_rel"), b2(S.cg.rel)); w.field(lab("x_addr"), J(S.cg.addr, S.cg.city)); w.field(lab("x_phone"), S.cg.phone);
   if (S.wantProp === "yes") { sec("x_prop"); w.field(lab("x_name"), agent.name); w.field(lab("x_addr"), J(agent.addr, agent.city)); }
@@ -941,7 +996,19 @@ async function buildPacket() {
     w.field(lab("x_reg"), ynTxt(v.reg)); w.field(lab("x_ins"), ynTxt(v.ins)); w.field(lab("x_keys"), b2(v.keys)); });
   sec("x_housing"); w.field(lab("x_rentown"), lab(S.housing === "rent" ? "rent" : S.housing === "own" ? "own" : "other"));
   if (S.housing === "rent") { w.field(lab("x_landlord"), S.home.landlord); w.field(lab("x_rent"), b2(S.home.rent)); w.field(lab("x_lease"), S.home.leaseEnd); w.field(lab("x_wish"), b2(S.home.wish)); }
+  if (Object.values(S.money).some(Boolean)) { sec("x_money"); if (S.money.bank1 || S.money.acct1) w.field(lab("m_bank") + " 1", J(S.money.bank1, S.money.acct1)); if (S.money.bank2 || S.money.acct2) w.field(lab("m_bank") + " 2", J(S.money.bank2, S.money.acct2)); if (S.money.where) w.field(lab("m_where"), S.money.where); if (S.money.bills) w.field(lab("m_bills"), S.money.bills); }
+  if (Object.values(S.accts).some(Boolean)) { sec("x_accts"); [S.accts.a1, S.accts.a2, S.accts.a3].filter(Boolean).forEach((a, i) => w.field(`${i + 1}`, a)); if (S.accts.pwWhere) w.field(lab("a_pw"), S.accts.pwWhere); }
   sec("x_before"); w.text(`${lab("sigs")}: ${p.sigs}`, { bold: true }); w.para("x_beforep");
+
+  // 1b. one information sheet per child (ours), for the caregiver
+  explain("kid", "d_kid");
+  S.children.forEach((c, i) => { w = new Writer(out, lab("d_kid")); const s2 = k => { w.gap(6); w.room(40); w.text(lab(k), { bold: true, size: 11.5, after: 0 }); };
+    w.text(`${lab("x_kid_title")} ${i + 1}`, { bold: true, size: 15, after: 2 }); w.text(lab("x_fs_sub"), { size: 9.5, after: 8 });
+    w.field(lab("x_name"), c.name); w.field(lab("dob"), fmtDate(c.dob)); w.field(lab("pob"), c.pob); w.field(lab("passport"), c.passport);
+    s2("x_care"); w.field(lab("k_doctor"), c.doctor); w.field(lab("k_doctorph"), c.doctorPhone); w.field(lab("k_dentist"), c.dentist); w.field(lab("k_ins"), c.insurance);
+    s2("x_health"); w.field(lab("k_allergy"), b2(c.allergies)); w.field(lab("k_meds"), b2(c.meds)); w.field(lab("k_cond"), b2(c.conditions));
+    s2("x_school"); w.field(lab("k_school"), c.school); w.field(lab("k_schoolc"), c.schoolContact); w.field(lab("k_routine"), b2(c.routine));
+    s2("x_kid_more"); for (let n = 0; n < 4; n++) w.field("", ""); });
 
   // 2. official ND children's form (the court's one-page short form), with answers typed onto its blank lines
   for (const st of p.cs) if (st === "ND") { explain("ndm", "d_minor"); const bytes = await getForm("nd-poa-minor.pdf");
