@@ -4,7 +4,7 @@
 @font-face { font-family: "TAY Milkbar"; src: url("https://xhdbwbsbwxccudnuqwsg.supabase.co/functions/v1/fonts/TAYMilkbarRegular.woff2") format("woff2"); font-display: swap; }
 :root {
   color-scheme: light;
-  --paper: #fcfbf3; --ink: #531a4a; --lav: #ae9def; --lav-light: #d1c8f4; --red: #9b2929; --orange: #ec8b21; --flame: #ea9036; --moss: #78a078;
+  --paper: #fcfbf3; --ink: #531a4a; --lav: #ae9def; --lav-light: #d1c8f4; --red: #9b2929; --orange: #ec8b21; --flame: #ea9036; --moss: #b9d25f;
   --display: "TAY Dumpling", "Londrina Solid", "Arial Black", Impact, sans-serif; --poster: "TAY Milkbar", "TAY Dumpling", "Londrina Solid", "Arial Black", sans-serif; --body: "Sometype Mono", ui-monospace, "Courier New", monospace; --meta: "PT Serif", Georgia, serif;
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .1 0 0 0 0 .29 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
 }
@@ -94,7 +94,7 @@ footer a { color: var(--lav-light); } footer p { margin: 0; }
 .band p img { display: inline-block; height: 1.25em; width: auto; vertical-align: -.22em; margin-inline: .55em; }
 footer .fname { display: flex; align-items: center; gap: 12px; } footer .fname img { width: 30px; height: auto; flex: none; }
 
-/* moss green accent */
+/* chartreuse accent (variable still named --moss) */
 .mission { box-shadow: 10px 10px 0 var(--moss); }
 .tile:not(.primary) { box-shadow: 8px 8px 0 var(--moss); }
 footer { border-top: 8px solid var(--moss); }
