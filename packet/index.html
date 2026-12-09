@@ -965,10 +965,8 @@ function pageLines() { const out = []; const h = $("#main h1"); const intro = $(
   return out.filter(l => l.text && l.text.trim()); }
 async function showVoices() { const box = $("#voicelist"); const ns = await getTts();
   if (!box) return; if (!ns) return;
-  let vs = [], ls = []; try { vs = await ns.voices(); } catch (x) {} try { ls = await ns.languages(); } catch (x) {}
-  const row = (v, lab) => `<div class="vrow"><label><input type="radio" name="f-voice" id="f-voice-${esc(v || "default")}" data-k="voice" value="${esc(v)}"${S.voice === v ? " checked" : ""}>${esc(lab)}</label><button type="button" class="say" data-try="${esc(v)}">${esc(t("v_try"))}</button></div>`;
-  box.innerHTML = row("", t("v_default")) + vs.map(v => row(String(v), String(v))).join("") + `<div class="q"><span class="lb">${esc(t("v_speed"))}</span><div class="opts">${[["0.85", t("v_slow")], ["1", t("v_norm")], ["1.2", t("v_fast")]].map(([v, lab]) => `<label><input type="radio" name="f-rate" id="f-rate-${v.replace(".", "")}" data-k="rate" value="${v}"${S.rate === v ? " checked" : ""}>${esc(lab)}</label>`).join("")}</div></div>`
-    + `<p class="muted"><strong>${esc(t("v_langs"))}:</strong> ${esc(ls.length ? ls.join(", ") : t("v_none"))}</p>`; }
+  if (S.voice) { S.voice = ""; persist(); } // one voice for everyone: the usual one. Speed is the only choice.
+  box.innerHTML = `<div class="q"><span class="lb">${esc(t("v_speed"))}</span><div class="opts">${[["0.85", t("v_slow")], ["1", t("v_norm")], ["1.2", t("v_fast")]].map(([v, lab]) => `<label><input type="radio" name="f-rate" id="f-rate-${v.replace(".", "")}" data-k="rate" value="${v}"${S.rate === v ? " checked" : ""}>${esc(lab)}</label>`).join("")}</div></div>`; }
 function readPage() { readLines(pageLines()); }
 async function readLines(lines, voice) { if (voice == null) voice = S.voice; stopReading(); const run = ++readRun; setReading(true); status("#st-read", "");
   const ns = await getTts(); if (run !== readRun) return;
