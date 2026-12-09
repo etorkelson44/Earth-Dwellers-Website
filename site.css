@@ -89,3 +89,7 @@ footer { background: var(--ink); color: var(--paper); padding-block: 34px; font-
 footer .wrap { display: flex; gap: 20px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
 footer strong { font-family: var(--display); font-size: 1.5rem; text-transform: uppercase; letter-spacing: .04em; color: var(--orange); display: block; line-height: 1.1; }
 footer a { color: var(--lav-light); } footer p { margin: 0; }
+
+/* mushroom accents from the logo */
+.band p img { display: inline-block; height: 1.25em; width: auto; vertical-align: -.22em; margin-inline: .55em; }
+footer .fname { display: flex; align-items: center; gap: 12px; } footer .fname img { width: 30px; height: auto; flex: none; }
