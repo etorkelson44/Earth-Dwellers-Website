@@ -100,3 +100,9 @@ footer .fname { display: flex; align-items: center; gap: 12px; } footer .fname i
 footer { border-top: 8px solid var(--moss); }
 
 .story h2 { margin: 0 0 22px; }
+
+/* Get Help stands out in the nav for anyone who needs it */
+nav a.help { background: var(--red); color: var(--paper); border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+nav a.help:hover, nav a.help[aria-current="page"] { background: var(--red); color: var(--paper); box-shadow: 3px 3px 0 var(--orange); }
+/* highlighter mark in body text, same marker as the hero line */
+.story .hl { background: var(--lav-light); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: .06em .28em; }
