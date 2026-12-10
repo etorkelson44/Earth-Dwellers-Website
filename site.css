@@ -105,5 +105,5 @@ footer { border-top: 8px solid var(--moss); }
 /* Get Help stands out in the nav for anyone who needs it */
 nav a.help { background: var(--red); color: var(--paper); border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
 nav a.help:hover, nav a.help[aria-current="page"] { background: var(--red); color: var(--paper); box-shadow: 3px 3px 0 var(--orange); }
-/* the phrase our name comes from: a touch larger, with a green shadow */
-.story .hl { font-size: 1.18em; text-shadow: 2px 2px 0 var(--moss); letter-spacing: .01em; }
+/* the phrase our name comes from: a touch larger, with an orange shadow */
+.story .hl { font-size: 1.18em; text-shadow: 2px 2px 0 var(--orange); letter-spacing: .01em; }
