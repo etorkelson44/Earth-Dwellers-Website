@@ -23,7 +23,7 @@ Together the files add:
 - **Language button** in the header on every page, opening the full list.
 - **"Choose your language" bar** at the top when someone opens a link to an inner page without having chosen yet.
 - **Phone menu**: on narrow screens the header links become four buttons fixed at the bottom of the screen.
-- **Listen**: a speaker button on each section heading reads that section aloud with the phone's own voice.
+- **Listen**: a "Read aloud" switch at the top (off at first, remembered in the browser as `ed-read`) shows a speaker button on each section heading, which reads that section aloud with the phone's own voice.
 - Right-to-left layout for Arabic, Dari, Pashto and Urdu, and web fonts for scripts the heading fonts don't cover.
 
 The language list matches the Family Packet Builder.
