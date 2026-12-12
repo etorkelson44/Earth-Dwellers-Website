@@ -56,6 +56,17 @@
      true: turns all three on, once translated pages are ready. See README.md. */
   var LANGUAGES = true;
 
+  /* PREVIEW: while the switch is off, the language pieces can still be seen in one browser.
+     ?preview=languages turns them on in this browser (remembered), ?preview=reset forgets the chosen
+     language so the picker and bar show again, ?preview=off turns the preview off. Visitors see nothing. */
+  (function () { try {
+    var q = new URLSearchParams(location.search).get("preview");
+    if (q === "languages" || q === "reset") localStorage.setItem("ed-preview", "languages");
+    if (q === "reset") { localStorage.removeItem("ed-lang"); sessionStorage.removeItem("ed-bar-off"); for (var i = sessionStorage.length - 1; i >= 0; i--) { var k = sessionStorage.key(i); if (k && k.indexOf("ed-notyet-") === 0) sessionStorage.removeItem(k); } }
+    if (q === "off") { localStorage.removeItem("ed-preview"); localStorage.removeItem("ed-lang"); }
+    if (localStorage.getItem("ed-preview") === "languages") LANGUAGES = true;
+  } catch (e) {} })();
+
   var doc = document, html = doc.documentElement;
   var me = doc.currentScript;
   var ROOT = me && me.src ? me.src.replace(/kit\/kit\.js(\?.*)?$/, "") : location.origin + "/";
