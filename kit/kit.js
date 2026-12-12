@@ -51,6 +51,11 @@
   };
   var KEY = "ed-lang";
 
+  /* THE SWITCH. false: the site is English only for now, so the first-visit picker, the shared-link bar
+     and the language button stay off (the phone menu and the Listen buttons still work).
+     true: turns all three on, once translated pages are ready. See README.md. */
+  var LANGUAGES = false;
+
   var doc = document, html = doc.documentElement;
   var me = doc.currentScript;
   var ROOT = me && me.src ? me.src.replace(/kit\/kit\.js(\?.*)?$/, "") : location.origin + "/";
@@ -68,7 +73,7 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   var pageLang = canon(html.lang) || "en";
-  var saved = getSaved();
+  var saved = LANGUAGES ? getSaved() : null;
   /* path of this page below the site root, without a language folder */
   var rootPath = new URL(ROOT).pathname;
   var rest = location.pathname.indexOf(rootPath) === 0 ? location.pathname.slice(rootPath.length) : location.pathname.replace(/^\//, "");
@@ -81,7 +86,7 @@
   var script = (find(pageLang) || LANGS[0])[3];
   html.setAttribute("data-kit-script", script);
   if (FONTS[script]) { var fl = doc.createElement("link"); fl.rel = "stylesheet"; fl.href = "https://fonts.googleapis.com/css2?" + FONTS[script] + "&display=swap"; doc.head.appendChild(fl); }
-  var firstVisit = !saved && isHome;
+  var firstVisit = LANGUAGES && !saved && isHome;
   if (firstVisit) html.classList.add("kit-picking");
 
   /* interface labels: the chosen language, then English (see strings.js) */
@@ -311,11 +316,13 @@
   addEventListener("pagehide", function () { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} });
 
   function start() {
-    buildButton(); buildTabs(); buildListen(); voices();
+    if (LANGUAGES) buildButton();
+    buildTabs(); buildListen(); voices();
+    if (!LANGUAGES) return;
     if (firstVisit) { showPicker(); return; }
     if (!saved) { if (!sess("ed-bar-off")) showBar(); return; }
     if (saved !== pageLang) exists(target(saved)).then(function (ok) { if (ok) { if (!sess("ed-bar-off")) showBar(saved); } else showNotYet(saved); }); }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", start); else start();
 
-  window.EDKit = { languages: LANGS, rtl: RTL, choose: choose, openMenu: openMenu, read: read, stop: stopReading };
+  window.EDKit = { languagesOn: LANGUAGES, languages: LANGS, rtl: RTL, choose: choose, openMenu: openMenu, read: read, stop: stopReading };
 })();

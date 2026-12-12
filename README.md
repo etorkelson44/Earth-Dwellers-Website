@@ -13,7 +13,11 @@ The heading fonts (TAY Dumpling and TAY Milkbar, by Work by Taylor) are licensed
 
 ## Languages, phone menu and Listen (`kit/`)
 
-Every page loads `kit/kit.css`, `kit/strings.js` and `kit/kit.js` in its `<head>`. Together they add:
+Every page loads `kit/kit.css`, `kit/strings.js` and `kit/kit.js` in its `<head>`.
+
+**The switch:** the language pieces are built but **off** for now, while the site is English only. To turn them on, set `var LANGUAGES = true;` near the top of `kit/kit.js`. The phone menu and Listen work either way. The branch `claude/project-thread-1i2csf` has them switched on, together with the Family Packet Builder change that shares the `ed-lang` choice; the live Packet Builder keeps its own language menu, unchanged.
+
+Together the files add:
 
 - **Language picker** on a first visit to the home page, with the phone's language suggested first. The choice is kept in the browser (`localStorage` key `ed-lang`), never sent anywhere.
 - **Language button** in the header on every page, opening the full list.
@@ -22,7 +26,7 @@ Every page loads `kit/kit.css`, `kit/strings.js` and `kit/kit.js` in its `<head>
 - **Listen**: a speaker button on each section heading reads that section aloud with the phone's own voice.
 - Right-to-left layout for Arabic, Dari, Pashto and Urdu, and web fonts for scripts the heading fonts don't cover.
 
-The language list matches the Family Packet Builder, which reads and saves the same `ed-lang` choice.
+The language list matches the Family Packet Builder.
 
 ### Adding a translated page
 
