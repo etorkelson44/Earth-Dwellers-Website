@@ -54,6 +54,7 @@
   /* THE SWITCH. false: the site is English only for now, so the first-visit picker, the shared-link bar
      and the language button stay off (the phone menu and the Listen buttons still work).
      true: turns all three on, once translated pages are ready. See README.md. */
+  if (window.ED_LOCKED) return; /* behind the Coming soon curtain (kit/gate.js) */
   var LANGUAGES = true;
 
   /* PREVIEW: while the switch is off, the language pieces can still be seen in one browser.
