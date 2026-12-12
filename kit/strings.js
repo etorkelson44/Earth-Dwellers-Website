@@ -16,6 +16,7 @@ window.EDKIT_STRINGS = {
     close: "Close",
     notYet: "This page is not in {lang} yet, so it is showing in English.",
     listen: "Listen",
+    readAloud: "Read aloud",
     listenTo: "Listen to this section",
     reading: "Reading",
     pause: "Pause",

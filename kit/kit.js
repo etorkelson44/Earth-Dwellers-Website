@@ -86,6 +86,12 @@
 
   var pageLang = canon(html.lang) || "en";
   var saved = LANGUAGES ? getSaved() : null;
+
+  /* READ ALOUD: the speaker buttons stay hidden until a visitor turns on the "Read aloud" switch at the top.
+     The choice is kept in this browser ("ed-read"). */
+  var READ = "ed-read";
+  function readOn() { try { return localStorage.getItem(READ) === "1"; } catch (e) { return false; } }
+  if (readOn()) html.classList.add("kit-read-on");
   /* path of this page below the site root, without a language folder */
   var rootPath = new URL(ROOT).pathname;
   var rest = location.pathname.indexOf(rootPath) === 0 ? location.pathname.slice(rootPath.length) : location.pathname.replace(/^\//, "");
@@ -221,6 +227,18 @@
     doc.querySelectorAll(".kit-langbtn").forEach(function (b) { var l = find(saved || pageLang);
       b.querySelector(".kit-langname").textContent = l[1]; b.querySelector(".kit-langname").lang = l[0];
       b.setAttribute("aria-label", S("language", "en") + ": " + l[2]); }); }
+  function setRead(on) {
+    try { if (on) localStorage.setItem(READ, "1"); else localStorage.removeItem(READ); } catch (e) {}
+    html.classList.toggle("kit-read-on", on);
+    var b = doc.querySelector(".kit-readbtn"); if (b) b.setAttribute("aria-checked", on ? "true" : "false");
+    if (!on) stopReading(); }
+  function buildReadToggle() {
+    var top = doc.querySelector(".top .wrap"); if (!top || !doc.querySelector(".kit-say")) return;
+    var b = doc.createElement("button"); b.type = "button"; b.className = "kit-readbtn"; b.setAttribute("role", "switch");
+    b.setAttribute("aria-checked", readOn() ? "true" : "false"); b.setAttribute("data-kit-read", "1");
+    b.innerHTML = I.spk + '<span class="kit-readlabel">' + esc(S("readAloud")) + '</span><span class="kit-track" aria-hidden="true"><span class="kit-knob"></span></span>';
+    var lb = top.querySelector(".kit-langbtn"); if (lb) top.insertBefore(b, lb); else top.appendChild(b); }
+
   function buildButton() {
     var top = doc.querySelector(".top .wrap"); if (!top) return;
     var b = doc.createElement("button"); b.type = "button"; b.className = "kit-langbtn"; b.setAttribute("data-kit-menu", "1"); b.setAttribute("aria-haspopup", "dialog");
@@ -317,6 +335,7 @@
     if (t.hasAttribute("data-kit-menu")) { openMenu(t); return; }
     if (t.hasAttribute("data-kit-close")) { closeMenu(); return; }
     if (t.hasAttribute("data-kit-dismiss")) { var bar = t.closest(".kit-bar"); if (bar) bar.remove(); sess("ed-bar-off", "1"); return; }
+    if (t.hasAttribute("data-kit-read")) { setRead(t.getAttribute("aria-checked") !== "true"); return; }
     if (t.hasAttribute("data-kit-say")) { var i = +t.getAttribute("data-kit-say"); if (i === current) stopReading(); else read(i); return; }
     if (t.hasAttribute("data-kit-pause")) { togglePause(); return; }
     if (t.hasAttribute("data-kit-stop")) { stopReading(); return; } });
@@ -329,7 +348,7 @@
 
   function start() {
     if (LANGUAGES) buildButton();
-    buildTabs(); buildListen(); voices();
+    buildTabs(); buildListen(); buildReadToggle(); voices();
     if (!LANGUAGES) return;
     if (firstVisit) { showPicker(); return; }
     if (!saved) { if (!sess("ed-bar-off")) showBar(); return; }
