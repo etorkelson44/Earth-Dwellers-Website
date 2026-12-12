@@ -36,3 +36,11 @@ Put the translated copy in a folder named after the language code in lower case,
 - `/fa-af/…` for Dari
 
 Asset paths in the copy need one more `../`. Nothing in `kit/` changes: the menu checks that a page exists before going to it, and otherwise stays on the English page with a short note. The short interface labels live in `kit/strings.js`; add a block per language there.
+
+## Coming soon curtain (`kit/gate.js`)
+
+While the site is being finished, every page shows only a "Coming soon" screen. `kit/gate.js` loads first in each page's `<head>`. It is a curtain, not real security: the files are public in this repository.
+
+- Opening any page once with `#unlock=` and the private key shows the real site on that device, and the browser remembers it. Only a SHA-256 hash of the key is kept in the code.
+- `#lock` puts that device back behind the curtain.
+- To open the site to everyone, set `var LOCKED = false;` at the top of `kit/gate.js`.
