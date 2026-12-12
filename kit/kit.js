@@ -54,7 +54,7 @@
   /* THE SWITCH. false: the site is English only for now, so the first-visit picker, the shared-link bar
      and the language button stay off (the phone menu and the Listen buttons still work).
      true: turns all three on, once translated pages are ready. See README.md. */
-  var LANGUAGES = false;
+  var LANGUAGES = true;
 
   var doc = document, html = doc.documentElement;
   var me = doc.currentScript;
