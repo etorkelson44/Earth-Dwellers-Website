@@ -10,3 +10,25 @@ The site collects nothing. Translation of the tool's wording runs through a sepa
 ## Fonts
 
 The heading fonts (TAY Dumpling and TAY Milkbar, by Work by Taylor) are licensed, and the licence does not allow the font files to be redistributed. They must never be added to this repository. They are kept in private storage and served only to this website.
+
+## Languages, phone menu and Listen (`kit/`)
+
+Every page loads `kit/kit.css`, `kit/strings.js` and `kit/kit.js` in its `<head>`. Together they add:
+
+- **Language picker** on a first visit to the home page, with the phone's language suggested first. The choice is kept in the browser (`localStorage` key `ed-lang`), never sent anywhere.
+- **Language button** in the header on every page, opening the full list.
+- **"Choose your language" bar** at the top when someone opens a link to an inner page without having chosen yet.
+- **Phone menu**: on narrow screens the header links become four buttons fixed at the bottom of the screen.
+- **Listen**: a speaker button on each section heading reads that section aloud with the phone's own voice.
+- Right-to-left layout for Arabic, Dari, Pashto and Urdu, and web fonts for scripts the heading fonts don't cover.
+
+The language list matches the Family Packet Builder, which reads and saves the same `ed-lang` choice.
+
+### Adding a translated page
+
+Put the translated copy in a folder named after the language code in lower case, mirroring the English path, and set `<html lang="…">` to that code (`dir="rtl"` for Arabic, Dari, Pashto and Urdu):
+
+- `/so/index.html`, `/so/get-help/index.html` for Somali
+- `/fa-af/…` for Dari
+
+Asset paths in the copy need one more `../`. Nothing in `kit/` changes: the menu checks that a page exists before going to it, and otherwise stays on the English page with a short note. The short interface labels live in `kit/strings.js`; add a block per language there.

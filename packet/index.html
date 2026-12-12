@@ -628,6 +628,8 @@ const KEY = "family-packet-v1";
 let REM = null; /* answers remembered on this device, held until the person chooses to continue with them */
 function persist() { try { if (S.remember) localStorage.setItem(KEY, JSON.stringify(S)); else if (!REM) localStorage.removeItem(KEY); } catch (e) {} }
 try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && o.v === 1) REM = Object.assign(fresh(), o); } } catch (e) {}
+// the website's language choice (kit/kit.js, "ed-lang"): used here until this tool has its own, and listed first on the language screen
+let SITE_L = null; try { SITE_L = localStorage.getItem("ed-lang"); if (!localStorage.getItem(KEY + "-lang") && (SITE_L === "en" || SITE_L === "es")) L = SITE_L; } catch (e) {}
 try { const l = localStorage.getItem(KEY + "-lang"); if (l === "en" || l === "es") L = l; else if (l) { const c = JSON.parse(localStorage.getItem(KEY + "-tr10-" + l) || "null"); if (c && c.tr) { TR[l] = c.tr; LNAME = c.name; L = l; } } } catch (e) {}
 async function setLang(code, name, adv) { const st = $("#langst"); st.textContent = ""; st.classList.remove("err");
   if (code !== "es" && code !== "en" && !TR[code]) { let got = null;
@@ -647,7 +649,7 @@ async function setLang(code, name, adv) { const st = $("#langst"); st.textConten
         await Promise.all(Array.from({ length: 8 }, work));
       } catch (e) { st.textContent = "Could not translate. / No se pudo traducir."; st.classList.add("err"); render(true); return; }
       TR[code] = tr; try { localStorage.setItem(KEY + "-tr10-" + code, JSON.stringify({ name, tr })); } catch (e) {} st.textContent = ""; } }
-  L = code; LNAME = name; try { localStorage.setItem(KEY + "-lang", L); } catch (e) {} if (adv && S.step === 0 && (S.i0 | 0) === 0) { S.i0 = 1; render(); } else render(true); }
+  L = code; LNAME = name; try { localStorage.setItem(KEY + "-lang", L); if (!L.startsWith("x-")) { localStorage.setItem("ed-lang", L); SITE_L = L; } } catch (e) {} if (adv && S.step === 0 && (S.i0 | 0) === 0) { S.i0 = 1; render(); } else render(true); }
 
 function safeEnd() { const d = new Date(); d.setMonth(d.getMonth() + 6); d.setDate(d.getDate() - 2); return d.toISOString().slice(0, 10); }
 function sync() {
@@ -728,7 +730,7 @@ function view() {
   sync();
   const s = S.step;
   if (s === 0 && (S.i0 | 0) === 0) return `<h1>${esc(T.l_h[0])} · ${esc(T.l_h[1])}${L !== "es" && L !== "en" ? " · " + esc(t("l_h")) : ""}</h1>
-    <div class="langgrid">${LANGS.filter(x => x[0] !== "other").map(([c, n], i) => `<button type="button" class="langbtn${c === L ? " on" : ""}" data-setlang="${c}">${esc(n)}${i > 1 ? " ◦" : ""}</button>`).join("")}</div>
+    <div class="langgrid">${LANGS.filter(x => x[0] !== "other").sort((a, b) => (b[0] === SITE_L) - (a[0] === SITE_L)).map(([c, n]) => `<button type="button" class="langbtn${c === L ? " on" : ""}" data-setlang="${c}">${esc(n)}${c !== "es" && c !== "en" ? " ◦" : ""}</button>`).join("")}</div>
     <p class="muted">${esc(t("l_wait"))}</p>
     <div class="q"><label for="otherlang2">${esc(T.l_other[0])} · ${esc(T.l_other[1])}</label><div class="otherbox"><input type="text" id="otherlang2" autocomplete="off"><button type="button" class="btn ghost" id="b-otherlang2">OK</button></div></div>
     <div class="actions"><span></span><button class="btn" id="b-next" type="button">${esc(t("next"))}</button></div>`;
