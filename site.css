@@ -142,5 +142,4 @@ nav a.help:hover, nav a.help[aria-current="page"] { background: var(--red); colo
 .give-amts .on { border-color: var(--ink); background: var(--lav-light); }
 .give-btn { display: block; text-align: center; padding: 12px; border-radius: 8px; background: var(--red); color: #fff; font-weight: 700; font-size: 1.05rem; }
 .give-by { margin: 0; text-align: center; font-size: .78rem; color: #8a8490; }
-.band .band-art { line-height: 1; }
-.band .band-art img { height: 1.6em; margin-inline: 1.1em; }
+.band.thin { padding-block: 0; height: 34px; }
