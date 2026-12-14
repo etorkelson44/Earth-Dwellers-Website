@@ -10,7 +10,7 @@
   "use strict";
 
   // Set from Erika's setup code. Empty = the test form is not switched on yet.
-  var PADLOCK = { x: "5ScYV9P1HnpO0YnR2Y5z8lLYvQhZAZrMRtY7wuqQ6sA", y: "59LE55hzq2X7OPHQz7i1STVIWoc9MKrduTVEk80dTI0" }; // TEMPORARY throwaway test padlock
+  var PADLOCK = null; // { x: "...", y: "..." } from the setup code made on the Answer key page
 
   var DROP = "https://xhdbwbsbwxccudnuqwsg.supabase.co/functions/v1/sealed-drop";
   var INFO = new TextEncoder().encode("edrrv-sealed-v1");

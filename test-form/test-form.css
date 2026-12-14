@@ -39,3 +39,6 @@
 .tf-answers { display: grid; gap: 14px; }
 .tf-file { font: inherit; }
 .btn.quiet { background: var(--paper); color: var(--ink); }
+
+/* Keep hidden buttons hidden (.btn sets display) */
+.tf [hidden] { display: none !important; }
