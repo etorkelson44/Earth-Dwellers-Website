@@ -128,10 +128,10 @@ html.kit-menu-open { overflow: hidden; }
   .top .wrap { flex-wrap: nowrap; }
   .kit-langbtn { margin-inline-start: auto; }
   html.kit-has-tabs body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
-  .kit-tabs { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; background: var(--paper) var(--grain); border-top: 3px solid var(--ink); padding: 6px 6px max(6px, env(safe-area-inset-bottom, 0px)); gap: 4px; box-shadow: 0 -4px 0 var(--moss); }
+  .kit-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; background: var(--paper) var(--grain); border-top: 3px solid var(--ink); padding: 6px 6px max(6px, env(safe-area-inset-bottom, 0px)); gap: 4px; box-shadow: 0 -4px 0 var(--moss); }
   .kit-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; text-decoration: none; color: var(--ink); border: 2px solid transparent; border-radius: 4px; padding: 4px 2px; }
   .kit-tab svg { width: 30px; height: 28px; }
-  .kit-tab span { font-family: var(--display); text-transform: uppercase; font-size: .82rem; letter-spacing: .03em; line-height: 1.05; text-align: center; }
+  .kit-tab span { font-family: var(--display); text-transform: uppercase; font-size: .8rem; letter-spacing: .03em; line-height: 1.05; text-align: center; }
   .kit-tab[aria-current="page"] { background: var(--lav); border-color: var(--ink); box-shadow: 2px 2px 0 var(--orange); }
   .kit-tab-help span { color: var(--red); }
   .kit-player { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }

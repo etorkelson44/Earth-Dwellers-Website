@@ -107,3 +107,38 @@ nav a.help { background: var(--red); color: var(--paper); border-color: var(--in
 nav a.help:hover, nav a.help[aria-current="page"] { background: var(--red); color: var(--paper); box-shadow: 3px 3px 0 var(--orange); }
 /* the phrase our name comes from: a touch larger, with an orange shadow */
 .story .hl { font-size: 1.18em; text-shadow: 2px 2px 0 var(--orange); letter-spacing: .01em; }
+
+/* The App page */
+.app-hero { padding-block: clamp(36px, 7vw, 80px) clamp(26px, 5vw, 50px); }
+.app-hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 32px; align-items: center; }
+.app-hero h1 { font-size: clamp(2.6rem, 8.5vw, 5.4rem); }
+.app-logo { margin: 0; justify-self: center; width: min(440px, 86vw); transform: rotate(-2deg); }
+.app-logo img { display: block; width: 100%; }
+@media (max-width: 720px) { .app-hero .wrap { grid-template-columns: minmax(0, 1fr); } .app-logo { order: -1; width: min(330px, 80vw); } }
+.app-body { padding-block: clamp(40px, 7vw, 80px); }
+.app-body .wrap { max-width: 760px; }
+.app-body h2 { margin: 46px 0 16px; } .app-body h2:first-child { margin-top: 0; }
+.app-body .small { font-family: var(--meta); font-style: italic; font-size: .95rem; }
+.checks, .steps { list-style: none; padding: 0; margin: 0 0 1.3em; max-width: 64ch; display: grid; gap: 12px; }
+.checks li, .steps li { position: relative; padding-left: 34px; }
+.checks li::before { content: ""; position: absolute; left: 0; top: .3em; width: 18px; height: 18px; border: 2.5px solid var(--ink); background: var(--moss); border-radius: 50%; box-shadow: 2px 2px 0 var(--orange); }
+.steps li::before { content: ""; position: absolute; left: 1px; top: .32em; width: 16px; height: 16px; border: 2.5px solid var(--ink); background: var(--lav-light); transform: rotate(45deg); box-shadow: 2px 2px 0 var(--orange); }
+.checks b, .steps b { font-weight: 700; }
+
+/* mock-up of a Givebutter donation form: looks the part, takes nothing */
+.give-mock { position: relative; max-width: 420px; margin: 26px 0 18px; }
+.mock-tag { position: absolute; z-index: 2; top: -14px; right: -10px; margin: 0; font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; font-size: 1rem; background: var(--orange); color: var(--ink); border: 3px solid var(--ink); padding: 2px 12px; transform: rotate(4deg); }
+.give-card { background: #fff; border: 3px solid var(--ink); box-shadow: 10px 10px 0 var(--moss); padding: 20px; display: grid; gap: 14px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f1a24; user-select: none; pointer-events: none; }
+.give-head { display: flex; gap: 14px; align-items: center; }
+.give-head img { width: 76px; flex: none; }
+.give-head strong { display: block; font-size: 1.15rem; line-height: 1.2; }
+.give-head span { display: block; font-size: .85rem; color: #6b6470; }
+.give-bar { height: 10px; border-radius: 6px; background: #ece9f3; overflow: hidden; } .give-bar i { display: block; height: 100%; background: var(--red); }
+.give-raised { margin: -6px 0 0; font-size: .85rem; color: #6b6470; }
+.give-freq { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid #d7d2df; border-radius: 8px; overflow: hidden; }
+.give-freq span { text-align: center; padding: 8px; font-size: .92rem; } .give-freq .on { background: var(--ink); color: #fff; }
+.give-amts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.give-amts span { text-align: center; padding: 10px 2px; font-size: .9rem; border: 1.5px solid #d7d2df; border-radius: 8px; font-weight: 600; }
+.give-amts .on { border-color: var(--ink); background: var(--lav-light); }
+.give-btn { display: block; text-align: center; padding: 12px; border-radius: 8px; background: var(--red); color: #fff; font-weight: 700; font-size: 1.05rem; }
+.give-by { margin: 0; text-align: center; font-size: .78rem; color: #8a8490; }

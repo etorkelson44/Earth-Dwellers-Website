@@ -142,6 +142,7 @@
     home: '<svg viewBox="0 0 32 30" aria-hidden="true"><path d="M3.4 14.2 L16 3.6 L28.7 14.4" fill="var(--red)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 13.4 L7.3 26.4 L24.8 26.2 L25.1 13.6" fill="var(--lav-light)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M13.4 26.3 L13.5 19.2 L18.6 19.1 L18.7 26.3" fill="var(--orange)" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>',
     help: '<svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 26.4 C9 21.2 3.6 16.6 3.8 10.6 C4 6.6 7.1 4.1 10.4 4.2 C12.9 4.3 14.8 5.8 16 8.1 C17.2 5.8 19.1 4.3 21.6 4.2 C24.9 4.1 28 6.6 28.2 10.6 C28.4 16.6 23 21.2 16 26.4 Z" fill="var(--red)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>',
     contribute: '<svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 27 L16.2 14.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M16.1 15.6 C10.6 16.2 6.4 12.6 6 7.4 C11.6 7 15.6 10.4 16.1 15.6 Z" fill="var(--moss)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M16.2 12.6 C17.4 7.4 21.6 4.6 26.6 5 C26 10.2 22 13.4 16.2 12.6 Z" fill="var(--moss)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 27.2 L23.2 27" fill="none" stroke="var(--orange)" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    app: '<svg viewBox="0 0 32 30" aria-hidden="true"><path d="M9.2 3.4 L22.9 3.2 L23.3 26.8 L9 27 Z" fill="var(--lav-light)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M11.6 19.6 C12.4 15.4 14.8 10.2 18.4 7.6 C18.2 11.6 19.6 16.2 20.8 19.4 Z" fill="var(--red)" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M11.2 19.8 L21.2 19.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="18.6" cy="7.4" r="1.9" fill="var(--orange)" stroke="currentColor" stroke-width="1.6"/><path d="M14.2 23.6 L18 23.5" fill="none" stroke="var(--orange)" stroke-width="2.2" stroke-linecap="round"/></svg>',
     resources: '<svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 7.6 C12.4 5.2 8 4.6 3.6 5.4 L3.9 24.4 C8.2 23.6 12.4 24.2 16 26.4 C19.6 24.2 23.8 23.6 28.1 24.4 L28.4 5.4 C24 4.6 19.6 5.2 16 7.6 Z" fill="var(--lav-light)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 7.8 L16 26" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7.4 10.6 C9.2 10.4 11 10.8 12.6 11.6 M7.4 15 C9.2 14.8 11 15.2 12.6 16" fill="none" stroke="var(--orange)" stroke-width="2.2" stroke-linecap="round"/></svg>'
   };
 
@@ -245,9 +246,9 @@
     b.innerHTML = I.globe + '<span class="kit-langname"></span><span class="kit-caret" aria-hidden="true">▾</span>';
     top.appendChild(b); refreshButton(); }
 
-  /* ---------- phone menu: the header links become a bar of four big buttons at the bottom of the screen ---------- */
+  /* ---------- phone menu: the header links become a bar of big buttons at the bottom of the screen ---------- */
   function iconFor(a) { var k = a.getAttribute("data-icon"); if (k && I[k]) return k; var h = a.getAttribute("href") || "";
-    return /get-help/.test(h) ? "help" : /contribute/.test(h) ? "contribute" : /resources/.test(h) ? "resources" : "home"; }
+    return /get-help/.test(h) ? "help" : /contribute/.test(h) ? "contribute" : /resources/.test(h) ? "resources" : /the-app/.test(h) ? "app" : "home"; }
   function buildTabs() {
     var nav = doc.querySelector(".top nav"); if (!nav) return;
     var t = doc.createElement("nav"); t.className = "kit-tabs"; t.setAttribute("aria-label", nav.getAttribute("aria-label") || S("menu"));

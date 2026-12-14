@@ -22,7 +22,7 @@ Together the files add:
 - **Language picker** on a first visit to the home page, with the phone's language suggested first. The choice is kept in the browser (`localStorage` key `ed-lang`), never sent anywhere.
 - **Language button** in the header on every page, opening the full list.
 - **"Choose your language" bar** at the top when someone opens a link to an inner page without having chosen yet.
-- **Phone menu**: on narrow screens the header links become four buttons fixed at the bottom of the screen.
+- **Phone menu**: on narrow screens the header links become buttons fixed at the bottom of the screen.
 - **Listen**: a "Read aloud" switch at the top (off at first, remembered in the browser as `ed-read`) shows a speaker button on each section heading, which reads that section aloud with the phone's own voice.
 - Right-to-left layout for Arabic, Dari, Pashto and Urdu, and web fonts for scripts the heading fonts don't cover.
 
