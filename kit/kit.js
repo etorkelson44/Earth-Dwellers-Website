@@ -12,7 +12,7 @@
      /fa-af/         Dari home page (folder names are the codes in lower case)
    Nothing here needs to change when a folder is added: the menu checks whether the page exists before going to it,
    and stays on the English page with a short note when it does not. The Family Packet Builder (/packet/) has its own
-   translation and is shared by every language; it reads and saves the same language choice.
+   translation and its own language menu; it does not read this choice yet (see README.md).
 
    The choice is kept in this browser only (localStorage "ed-lang"). Nothing is sent anywhere. */
 (function () {
@@ -51,15 +51,15 @@
   };
   var KEY = "ed-lang";
 
-  /* THE SWITCH. false: the site is English only for now, so the first-visit picker, the shared-link bar
-     and the language button stay off (the phone menu and the Listen buttons still work).
-     true: turns all three on, once translated pages are ready. See README.md. */
+  /* THE SWITCH. true: the first-visit picker, the shared-link bar and the language button show on every page.
+     Nothing is translated yet, so choosing a language keeps the page in English and says so in a short note.
+     false: turns all three off (the phone menu and the Listen buttons still work). See README.md. */
   if (window.ED_LOCKED) return; /* behind the Coming soon curtain (kit/gate.js) */
-  var LANGUAGES = false;
+  var LANGUAGES = true;
 
-  /* PREVIEW: while the switch is off, the language pieces can still be seen in one browser.
-     ?preview=languages turns them on in this browser (remembered), ?preview=reset forgets the chosen
-     language so the picker and bar show again, ?preview=off turns the preview off. Visitors see nothing. */
+  /* PREVIEW: ?preview=reset forgets the language chosen in this browser, so the picker and bar show again.
+     While the switch is off, ?preview=languages shows the language pieces in one browser (remembered)
+     and ?preview=off ends that. */
   (function () { try {
     var q = new URLSearchParams(location.search).get("preview");
     if (q === "languages" || q === "reset") localStorage.setItem("ed-preview", "languages");
@@ -104,6 +104,7 @@
   var script = (find(pageLang) || LANGS[0])[3];
   html.setAttribute("data-kit-script", script);
   if (FONTS[script]) { var fl = doc.createElement("link"); fl.rel = "stylesheet"; fl.href = "https://fonts.googleapis.com/css2?" + FONTS[script] + "&display=swap"; doc.head.appendChild(fl); }
+  if (LANGUAGES) html.classList.add("kit-langs");
   var firstVisit = LANGUAGES && !saved && isHome;
   if (firstVisit) html.classList.add("kit-picking");
 

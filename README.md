@@ -15,7 +15,7 @@ The heading fonts (TAY Dumpling and TAY Milkbar, by Work by Taylor) are licensed
 
 Every page loads `kit/kit.css`, `kit/strings.js` and `kit/kit.js` in its `<head>`.
 
-**The switch:** the language pieces are built but **off** for now, while the site is English only. To turn them on, set `var LANGUAGES = true;` near the top of `kit/kit.js`. The phone menu and Listen work either way. To see the language pieces on the live site without turning them on for everyone, add `?preview=languages` to any address (remembered in that browser); `?preview=reset` forgets the chosen language so the picker and bar show again, and `?preview=off` ends the preview. The branch `claude/project-thread-1i2csf` has them switched on, together with the Family Packet Builder change that shares the `ed-lang` choice; the live Packet Builder keeps its own language menu, unchanged.
+**The switch:** the language pieces are **on**, as a prototype: nothing is translated yet, so choosing a language keeps the page in English and shows a short note saying so. Set `var LANGUAGES = false;` near the top of `kit/kit.js` to turn them off; the phone menu and Listen work either way. Add `?preview=reset` to any address to forget the language chosen in that browser, so the picker and bar show again. The live Family Packet Builder keeps its own language menu; the change that lets it share the site's `ed-lang` choice is on the branch `claude/project-thread-1i2csf`.
 
 Together the files add:
 

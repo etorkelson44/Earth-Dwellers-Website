@@ -73,7 +73,7 @@ html.kit-picking body > :not(.kit-picker) { visibility: hidden; }
 .kit-bar-t svg { width: 28px; height: 28px; flex: none; }
 .kit-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .kit-chip { min-height: 44px; padding: 5px 12px; }
-.kit-lang.kit-chip { flex-direction: row; align-items: baseline; gap: 6px; box-shadow: 3px 3px 0 var(--ink); }
+.kit-lang.kit-chip { flex-direction: row; align-items: center; gap: 6px; box-shadow: 3px 3px 0 var(--ink); }
 .kit-lang.kit-chip b { font-size: 1.1rem; }
 .kit-lang.kit-chip span { display: none; }
 .kit-lang.kit-chip .kit-tick { display: none; }
@@ -93,7 +93,7 @@ html.kit-menu-open { overflow: hidden; }
 .kit-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px 12px; border-bottom: 3px solid var(--ink); }
 .kit-sheet-head h2 { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; }
 .kit-sheet-head h2 svg { width: 30px; height: 30px; flex: none; }
-.kit-list { overflow-y: auto; padding: 14px 16px max(20px, env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.kit-list { overflow-y: auto; padding: 14px 16px max(20px, env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-rows: max-content; gap: 10px; }
 @media (min-width: 721px) {
   .kit-sheet { left: auto; right: max(20px, calc((100vw - 1040px) / 2 + 20px)); top: 92px; bottom: auto; width: 420px; max-height: calc(100vh - 120px); border: 3px solid var(--ink); border-radius: 4px; box-shadow: 8px 8px 0 var(--lav); }
   [dir="rtl"] .kit-sheet { right: auto; left: max(20px, calc((100vw - 1040px) / 2 + 20px)); }
@@ -161,3 +161,16 @@ html:not(.kit-read-on) .kit-say { display: none; }
 }
 @media (max-width: 400px) { .top .logo img { width: 112px; height: auto; } }
 @media (prefers-reduced-motion: reduce) { .kit-track, .kit-knob { transition: none; } }
+
+/* ---------- computer header with the language button: one row when there is room, otherwise the links go underneath ---------- */
+@media (min-width: 721px) and (max-width: 1079px) {
+  html.kit-langs .top .kit-readbtn { margin-inline-start: auto; }
+  html.kit-langs .top nav { order: 3; flex-basis: 100%; margin-inline-start: 0; }
+}
+@media (min-width: 1080px) {
+  html.kit-langs .top .wrap { flex-wrap: nowrap; gap: 10px; }
+  html.kit-langs .top .logo, html.kit-langs .top nav { flex: none; }
+  html.kit-langs .top nav { flex-wrap: nowrap; gap: 2px; }
+  html.kit-langs .top nav a { padding-inline: 9px; font-size: .97rem; letter-spacing: .02em; }
+  html.kit-langs .kit-langbtn { min-width: 0; max-width: none; }
+}
